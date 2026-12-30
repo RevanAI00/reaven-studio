@@ -7,10 +7,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 UTC=dt.timezone.utc
 OUT=Path("standalone-output"); OUT.mkdir(exist_ok=True)
-OFFICIAL=("spa.gov.sa","uqn.gov.sa","cst.gov.sa","sdaia.gov.sa","haj.gov.sa","mc.gov.sa","stats.gov.sa","sama.gov.sa","qna.org.qa","wam.ae","omannews.gov.om","kuna.net.kw","bna.bh")
-FEEDS=[("أم القرى — أخبار","https://www.uqn.gov.sa/rssFeed/20"),("واس","https://www.spa.gov.sa/rss.xml")]
-TOPICS=("تقنية","تقني","ابتكار","الذكاء الاصطناعي","رقمي","الفضاء","اقتصاد","استثمار","السياحة","سياح","الثقافة","ثقافي","التراث","البيئة","الطاقة","الصناعة","تعليم","الجامعات","المشاريع","مبادرة","خدمات","ريادة","نقل","معرض","مؤتمر")
-BLOCK=("قتلى","مقتل","انفجار","هجوم","إرهاب","تفجير","إطلاق نار","اغتيال","حرب","انتحار","جريمة","حادث مروع","انتخابات","علاج","دواء","أعراض","تداول","توصية شراء","فتوى")
+OFFICIAL=("spa.gov.sa","uqn.gov.sa","cst.gov.sa","sdaia.gov.sa","haj.gov.sa","mc.gov.sa","stats.gov.sa","sama.gov.sa","qna.org.qa","wam.ae","omannews.gov.om","kuna.net.kw","bna.bh","ksaa.gov.sa","mewa.gov.sa")
+FEEDS=[("أم القرى — أخبار","https://www.uqn.gov.sa/rssFeed/20"),("واس","https://www.spa.gov.sa/rss.xml"),("مجمع الملك سلمان للغة العربية","https://ksaa.gov.sa/ar/rss.xml"),("وزارة البيئة والمياه والزراعة","https://www.mewa.gov.sa/ar/Pages/rss.aspx")]
+TOPICS=("تقنية","تقني","ابتكار","الذكاء الاصطناعي","رقمي","الفضاء","اقتصاد","استثمار","السياحة","سياح","الثقافة","ثقافي","التراث","اللغة العربية","البيئة","المياه","عام الماء","الطاقة","الصناعة","تعليم","الجامعات","المشاريع","مبادرة","خدمات","ريادة","نقل","معرض","مؤتمر")
+BLOCK=("قتلى","مقتل","انفجار","هجوم","إرهاب","تفجير","إطلاق نار","اغتيال","حرب","انتحار","جريمة","حادث مروع","انتخابات","الرئيس السوري","مفاوضات","علاج","دواء","أعراض","تداول","توصية شراء","فتوى")
 def now(): return dt.datetime.now(UTC)
 def official(url):
     p=urllib.parse.urlsplit(url); h=(p.hostname or "").lower()
@@ -55,8 +55,10 @@ def feed(source,url):
     for x in root.findall(".//item")[:50]:
         title=clean(x.findtext("title")); link=(x.findtext("link") or "").strip()
         published=date(x.findtext("pubDate"))
-        if not title or not good(title) or not fresh(published) or not official(link):continue
         summary=clean(x.findtext("description"))
+        if not re.search(r"[\u0600-\u06ff]",title) and summary.startswith("العنوان:"):
+            title=summary.split("محتوى الصفحة:",1)[0].removeprefix("العنوان:").strip()
+        if not title or not good(title) or not fresh(published) or not official(link):continue
         rows.append(dict(title=title[:240],source=source,url=link,published_at=published.isoformat(),event_at=None,summary=summary[:1200],id=source_key(link,title),evidence="official_rss"))
     return rows
 def gdelt():
@@ -70,6 +72,22 @@ def gdelt():
         if not title or not good(title) or not official(link):continue
         rows.append(dict(title=title[:240],source=urllib.parse.urlsplit(link).hostname,url=link,published_at=None,event_at=None,observed_at=a.get("seendate"),summary="",id=source_key(link,title),evidence="discovery_only"))
     return rows
+def news_index():
+    # Google News RSS is discovery only. Its indexed date and link are not proof
+    # of an article's publication time or original URL.
+    query="(site:spa.gov.sa OR site:cst.gov.sa OR site:sdaia.gov.sa OR site:mewa.gov.sa OR site:haj.gov.sa) (تقنية OR ابتكار OR اقتصاد OR مبادرة OR ثقافة) when:2d"
+    url="https://news.google.com/rss/search?"+urllib.parse.urlencode({"q":query,"hl":"ar","gl":"SA","ceid":"SA:ar"})
+    allowed=lambda u:urllib.parse.urlsplit(u).scheme=="https" and urllib.parse.urlsplit(u).hostname=="news.google.com"
+    raw,_=fetch(url,allowed)
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():raise ValueError("unsafe XML")
+    rows=[]
+    for x in ET.fromstring(raw).findall(".//item")[:40]:
+        title=clean(x.findtext("title"));link=(x.findtext("link") or "").strip();pub=x.find("source")
+        if pub is None:continue
+        publisher_url=pub.get("url","");indexed=date(x.findtext("pubDate"))
+        if not official(publisher_url) or not allowed(link) or not fresh(indexed) or not good(title):continue
+        rows.append(dict(title=title[:240],source=clean(pub.text),url=link,publisher_url=publisher_url,published_at=None,event_at=None,indexed_at=indexed.isoformat(),summary="",id=source_key(link,title),evidence="discovery_only"))
+    return rows
 def discover():
     rows=[];errors=[]
     for source,url in FEEDS:
@@ -78,6 +96,9 @@ def discover():
     if len(rows)<5:
         try:rows.extend(gdelt())
         except Exception as e:errors.append({"source":"GDELT discovery","error":type(e).__name__})
+    if len(rows)<5:
+        try:rows.extend(news_index())
+        except Exception as e:errors.append({"source":"Google News discovery","error":type(e).__name__})
     unique={}
     for r in rows:
         unique.setdefault(r["id"],r)
@@ -136,7 +157,7 @@ def main():
     configured=os.getenv("REAVEN_AI_ENABLED")=="true" and bool(os.getenv("CF_ACCOUNT_ID") and os.getenv("CF_API_TOKEN"))
     videos=[];used=[];ai_errors=[]
     if configured:
-        # At most 3 small requests per day; free plan only, no paid fallback.
+        # At most 3 small requests per run; free plan only, no paid fallback.
         for r in eligible[:3]:
             try:
                 v=ai(r)
