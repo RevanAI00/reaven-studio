@@ -1,0 +1,61 @@
+name: REAVEN independent newsroom
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'standalone/newsroom.py'
+      - '.github/workflows/reaven-independent.yml'
+permissions:
+  contents: write
+concurrency:
+  group: reaven-independent
+  cancel-in-progress: false
+jobs:
+  newsroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and discover news
+        env:
+          REAVEN_AI_ENABLED: ${{ vars.REAVEN_AI_ENABLED }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          python3 -m py_compile standalone/newsroom.py
+          python3 standalone/newsroom.py --self-test
+          python3 standalone/newsroom.py
+      - name: Render independent drafts if generated
+        run: |
+          if python3 -c 'import json,sys;sys.exit(not bool(json.load(open("standalone-output/queue.json"))["videos"]))'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg espeak-ng fonts-noto-core python3-pil
+            /usr/bin/python3 automation/render.py standalone-output/queue.json
+            mkdir -p standalone-output/videos
+            mv output/*.mp4 output/*.json standalone-output/videos/
+            python3 -c 'import json; p="standalone-output/report.json"; d=json.load(open(p)); d["status"]="rendered_review_required"; open(p,"w").write(json.dumps(d,ensure_ascii=False,indent=2))'
+          fi
+      - name: Preserve independent report and dedup history
+        if: success()
+        run: |
+          cp standalone-output/report.json standalone/report.json
+          cp standalone-output/history-next.json standalone/history.json
+          git config user.name "REAVEN Newsroom"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add standalone/report.json standalone/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update independent newsroom report [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Save independent report and review files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-newsroom
+          path: standalone-output/
+          retention-days: 3
+          if-no-files-found: warn
