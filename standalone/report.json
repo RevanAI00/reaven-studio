@@ -1,18 +1,159 @@
 {
-  "timestamp": "2026-12-30T11:19:12.672771+00:00",
+  "timestamp": "2026-12-30T11:20:27.186294+00:00",
   "status": "awaiting_ai_configuration",
-  "discovered": 0,
+  "discovered": 12,
   "eligible": 0,
   "drafts": 0,
   "source_errors": [
     {
       "source": "واس",
       "error": "ValueError"
+    },
+    {
+      "source": "وزارة البيئة والمياه والزراعة",
+      "error": "ValueError"
+    },
+    {
+      "source": "GDELT discovery",
+      "error": "HTTPError"
     }
   ],
   "ai_errors": [],
   "ai_enabled": false,
-  "candidates": [],
+  "candidates": [
+    {
+      "title": "عام / \"سدايا\" بالشراكة مع 11 وزارة تطلق برامج مبادرة \"سماي 2\" لرفع الإنتاجية بالذكاء الاصطناعي في بيئات الأعمال - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiQEFVX3lxTFBZaU1GSkdrMXpfMXRiSml3T0xHZTEzYXZTaVJHak9DWkJSbnVpSmR1bmxwQUliV1FwWUhRY3NveHg?oc=5",
+      "publisher_url": "https://spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T12:43:17+00:00",
+      "id": "7641c83ba306d879",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "عام / المنتدى السعودي للإعلام يتسلّم النسخ النهائية لـ150 مشروعًا في معسكر الابتكار الإعلامي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE00Mld2VUU5Ml84ZktabjFjaC00RUxCTzZaZ09ONWY3aTAtalRrYk9xNDF6bkRNeUhIaEgxWno4ckZxT0x6WEFOODFR?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T07:43:30+00:00",
+      "id": "a9c4d6c5f896ef6e",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "سياسي / الأمين العام للجامعة العربية يطرح مبادرة للتصدي للنزاعات في الوطن العربي ومحيطه الإقليمي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9VVXFaSWstVjBORlU2Zm5FNnY0RXNtcW13LTg4MzBrc2RtLUhhYlh0U0pEVWVNS2lqOENSNksyMWs1SXBpRElYaEtR?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T10:37:04+00:00",
+      "id": "9d0d2c2818a2fd6b",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "ثقافي / شوط \"سنام\" الرقمي يعزز حضور ثقافة الإبل في عالم الألعاب الإلكترونية - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBBYXBDSk11SE8zNmVGODJwMi10c3ZrOWZscFlHRjlkWmc2NU5nVTlMZ1NqVmJJZzVWV1hMSHpWVkRYM0t4dkE?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-28T18:50:28+00:00",
+      "id": "c51eb4cc3515019f",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "علوم وتقنيات / تقنية محافظة العيدابي بجازان تحقق المركز الأول في المعرض السعودي للاختراع والابتكار التقني - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE1aVUFTa29FMGtBU2k3dmJYYmJvbVp1VXkwdmFJMXhXb1dKRkR3dVk3TFE2MWotZ3VjQ1VVMFIxYmtPd0RvcXc?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T04:06:45+00:00",
+      "id": "52b42dfad93ca081",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "صحي / \"تعليم مكة\" يدشّن العيادة المدرسية بمدرسة الرحمانية ضمن مبادرة تستهدف افتتاح 60 عيادة في مرحلتها الأولى - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE5US3hlaVRmenhXYUJaV2NjbHNTVEMyWHl3Z2oxYmhjSTlHbVZPMU5meTN3dUt4X2ZKX0lfMzhxSXp6Vmp2LXc?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-28T16:03:59+00:00",
+      "id": "8b9dc8de0f1543a6",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "بيئي / هيئة تطوير محمية الإمام عبدالعزيز بن محمد الملكية توقع مذكرة تفاهم مع جمعية نمو للبحث والابتكار - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFA1T2VZZ1pPM2RKcHltLWxIWml4eEhYYzRLMktYc2RsQXdsVlF4YnoxLU91UTRZUG9UR0lUbkFNbExwZUFSV0E?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T12:09:33+00:00",
+      "id": "59291a2261909db2",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "اقتصادي / مجلس الشؤون الاقتصادية والتنمية يعقد اجتماعًا عبر الاتصال المرئي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9TVlFjRVJjQUpEajllR2YzcUpXV1V1YkszSVZTZDduNzR1ejJhUm55Uk82QzI1emFTVjBzNGR5TnZ0bWpZVVFZWkpn?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-28T12:12:19+00:00",
+      "id": "412a6cfd72a15fe4",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "اجتماعي / جمعية «ريادة» بمكة المكرمة تستعرض منجزاتها التنموية وبرامجها الشبابية - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiQEFVX3lxTE04UW1VNW4xTTJZYzJGNlhhYXdHRThpYmRzcnJOVzdrcWtzQnhZZDhuQ3pFTC1lUFdLZUlkWDFWZVQ?oc=5",
+      "publisher_url": "https://spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T14:31:11+00:00",
+      "id": "dbf072ebff8623de",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "ثقافي / أمير القصيم يطّلع على مبادرتي تمكين ملاك أصول التراث العمراني ودعم المجتمعات المحلية لترميم البلدات التراثية - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE01VHVsUDdxYTFfbzJJWFY1ZmlmakxkRDc3c0JiY2haVWV3ZlNwRlF1NnVaelNRSmZ0V3pENXNyb3V0OEhnRkE?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-28T12:18:28+00:00",
+      "id": "c0ffd9046481de7b",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "علوم وتقنيات / \"يونا\" يدشّن منصة \"المحرر الذكي\" لإنتاج المحتوى الإعلامي باستخدام الذكاء الاصطناعي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiQEFVX3lxTE5LaW1hYWdqVVBybUd5SGd4bTRpUmF6RmwtNzlpMHMtbXQ5YlZMbXFYd2dPVnowUldpRE1qX0J5THY?oc=5",
+      "publisher_url": "https://spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-28T17:08:56+00:00",
+      "id": "ab22766eedf62542",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "علوم وتقنيات / أمير المنطقة الشرقية يضع حجر الأساس لعشرة مشاريع بجامعة الملك فيصل - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5Pd2RSY0FGT3V5dlNjazI0dlRsalo2WTBHZ3h0Ymo1cFVNU3I5d0NwV1NwOXZfc0dpT2pOYmk5MEh3cXpxWjJ0YWlB?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T12:08:28+00:00",
+      "id": "3a61dc2188a7efba",
+      "evidence": "discovery_only"
+    }
+  ],
   "social_publication": "disabled",
   "review_required": true
 }
