@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T06:32:29.331392+00:00",
+  "timestamp": "2026-12-31T12:21:35.426624+00:00",
   "status": "no_eligible_drafts",
   "discovered": 12,
   "eligible": 0,
@@ -15,12 +15,23 @@
     },
     {
       "source": "GDELT discovery",
-      "error": "URLError"
+      "error": "HTTPError"
     }
   ],
   "ai_errors": [],
   "ai_enabled": true,
   "candidates": [
+    {
+      "title": "بيئي / أمانة العاصمة المقدسة تنفذ مبادرة \"مكة تزهر\" بزراعة 12 ألف زهرة بمشاركة المتطوعين - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBSMm9kZGlnUW9nSUd2ZXpOQ2tiejJJdHlmaGFTY3dVWk4xNEYwbmFDdFRHX3BUcHBZNmJnY2x3WmViQS1CMFU1R0pB?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-31T12:20:15+00:00",
+      "id": "a21126038a6478f9",
+      "evidence": "discovery_only"
+    },
     {
       "title": "عام / \"سدايا\" بالشراكة مع 11 وزارة تطلق برامج مبادرة \"سماي 2\" لرفع الإنتاجية بالذكاء الاصطناعي في بيئات الأعمال - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
@@ -41,17 +52,6 @@
       "event_at": null,
       "indexed_at": "2026-12-30T12:05:52+00:00",
       "id": "616c79b8d99abc06",
-      "evidence": "discovery_only"
-    },
-    {
-      "title": "عام / المنتدى السعودي للإعلام يتسلّم النسخ النهائية لـ150 مشروعًا في معسكر الابتكار الإعلامي - وكالة الأنباء السعودية",
-      "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5yZnlaMjllYWhRem5ZY3NKa1lxZkRBYU12VlRyaFozcDRxTnk0ZWdZRDBmNU5HajRNejVReElWV1J3elFmdUZEVlF3?oc=5",
-      "publisher_url": "https://www.spa.gov.sa",
-      "published_at": null,
-      "event_at": null,
-      "indexed_at": "2026-12-29T07:51:38+00:00",
-      "id": "9c2965ab527019ee",
       "evidence": "discovery_only"
     },
     {
@@ -90,12 +90,12 @@
     {
       "title": "بيئي / هيئة تطوير محمية الإمام عبدالعزيز بن محمد الملكية توقع مذكرة تفاهم مع جمعية نمو للبحث والابتكار - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFA1T2VZZ1pPM2RKcHltLWxIWml4eEhYYzRLMktYc2RsQXdsVlF4YnoxLU91UTRZUG9UR0lUbkFNbExwZUFSV0E?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBqb3RHV1dvOXVQOWJBbkNzUWJEMkpVYW4yVUlqZ1VpbU40RHdCVVRhRTZIdk9RNUNESXRBREtCb190MEp5eUlscEl3?oc=5",
       "publisher_url": "https://www.spa.gov.sa",
       "published_at": null,
       "event_at": null,
-      "indexed_at": "2026-12-29T12:09:33+00:00",
-      "id": "59291a2261909db2",
+      "indexed_at": "2026-12-29T12:26:57+00:00",
+      "id": "7f828e0fc194fb48",
       "evidence": "discovery_only"
     },
     {
@@ -110,47 +110,47 @@
       "evidence": "discovery_only"
     },
     {
-      "title": "اجتماعي / جمعية «ريادة» بمكة المكرمة تستعرض منجزاتها التنموية وبرامجها الشبابية - وكالة الأنباء السعودية",
+      "title": "علوم وتقنيات / جامعة الأمير سطام تحقق المركز الخامس في قطاع التعليم والتدريب لعام 2026 - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9IWlFGZ2VpX0IyOGRvb0FZNlBiUDZBN3MyOWxXWEdXZkc5QXFDZ0NQRmZGd1hpQVdsUnVYckdzcExzazZOWXFkelNR?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFB1d3BteFJDMEZ2STlrTkhDanM3Q1piYTN6eS01WkVaeFFzS0sya3pUM3Uza251UE9HYWs3dzFNTXk4LUZhdHc?oc=5",
       "publisher_url": "https://www.spa.gov.sa",
       "published_at": null,
       "event_at": null,
-      "indexed_at": "2026-12-29T14:31:59+00:00",
-      "id": "2250bdefa2ee7d5e",
+      "indexed_at": "2026-12-31T08:01:33+00:00",
+      "id": "08cef4c6b8aaa035",
       "evidence": "discovery_only"
     },
     {
-      "title": "بيئي / وزير البيئة والمياه والزراعة يكرّم «عِلم» بوسام «يُديم» الفضي - وكالة الأنباء السعودية",
+      "title": "علوم وتقنيات / \"تعليم المدينة المنورة\" يختتم مبادرة \"مهارات المستقبل\" بمشاركة 1394 طالبًا وطالبة - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBnSUs4aHJzeXVpazFHMzFlN2lyT1VtMkE0RnJzVU9tRGJqcGRVVXp6SzM0dWVlamRZRjBGWEhoZ2tfQVRGQVVLMkpn?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9XRlQtRnVTUXVBRzhqN1EyQzhRV1RzQlh2aHlvWUNpX2pHYjZ5d1NHZ3pmVEZKYXl3OGNSbklZVmpDVV9Xand3dDdB?oc=5",
       "publisher_url": "https://www.spa.gov.sa",
       "published_at": null,
       "event_at": null,
-      "indexed_at": "2026-12-30T13:33:48+00:00",
-      "id": "d8bf92b7f92e5b5c",
+      "indexed_at": "2026-12-31T10:02:39+00:00",
+      "id": "baa5d1ffe79ab4cd",
       "evidence": "discovery_only"
     },
     {
-      "title": "علوم وتقنيات / «كاساو» تعرض تطبيقات للتعليم والرعاية الصحية في معرض «عام الذكاء الاصطناعي 2026» - وكالة الأنباء السعودية",
+      "title": "علوم وتقنيات / \"تعليم المدينة المنورة\" يختتم مبادرة \"مهارات المستقبل\" بمشاركة 1394 طالبًا وطالبة - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE16QkcwcUNBZ0FtaEJ2QTVObzktQXlKaXpnSFJsZlVWTGpobG9uaUlGeDgwNTlCanVMcVh0aGFaRk5LRG1lX3c?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBjNWhRcWRQWFpCREFSaUM4U0Y2MGxvdGNMTzFRQnMyTTlMVGRoRHZGUElveGoxc2U5MTNWTGdJd180eXpjckNIU21B?oc=5",
       "publisher_url": "https://www.spa.gov.sa",
       "published_at": null,
       "event_at": null,
-      "indexed_at": "2026-12-30T14:10:47+00:00",
-      "id": "6d43fac5edbbc7b8",
+      "indexed_at": "2026-12-31T10:00:13+00:00",
+      "id": "b27d4267b3c1393b",
       "evidence": "discovery_only"
     },
     {
-      "title": "اقتصادي / من المعرفة إلى الاستثمار.. ورش تعزز مستقبل ريادة الأعمال في مكة المكرمة - وكالة الأنباء السعودية",
+      "title": "اقتصادي / الاستثمارات الخارجية في تونس ترتفع بنسبة 15.8% خلال 11 شهرًا - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE0yelp4MnUwMXNsZ01rSEFVTGQyRkhWRGVNOWMxZDQ1SXU4U1JMcm9YZ2xqdFJTYXNlNV9CaGE0aVhOX19hTEhOU093?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1uS0xCS25PVGtXT0l1ZFhjc1hIcXRscWEzWTNqMHM2ekpJMmxQcktkZEtJVUNRYkVJWm9HTzYxZm5hZWp0NDB4elBn?oc=5",
       "publisher_url": "https://www.spa.gov.sa",
       "published_at": null,
       "event_at": null,
-      "indexed_at": "2026-12-30T19:20:33+00:00",
-      "id": "c814a72632c0c020",
+      "indexed_at": "2026-12-31T11:45:00+00:00",
+      "id": "f1d59580ddc76817",
       "evidence": "discovery_only"
     }
   ],
