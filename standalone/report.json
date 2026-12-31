@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T06:07:24.086875+00:00",
+  "timestamp": "2026-12-31T06:12:52.367914+00:00",
   "status": "awaiting_ai_configuration",
   "discovered": 12,
   "eligible": 0,
@@ -12,6 +12,10 @@
     {
       "source": "وزارة البيئة والمياه والزراعة",
       "error": "ValueError"
+    },
+    {
+      "source": "GDELT discovery",
+      "error": "HTTPError"
     }
   ],
   "ai_errors": [],
@@ -26,28 +30,6 @@
       "event_at": null,
       "indexed_at": "2026-12-29T12:43:17+00:00",
       "id": "7641c83ba306d879",
-      "evidence": "discovery_only"
-    },
-    {
-      "title": "صحي / أمين جدة يكرّم أطباء العيون المتطوعين في مبادرة \"تطوّع وإحسان\" - وكالة الأنباء السعودية",
-      "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE12SDdRRW9pbk5fcGJPa25yRkotcnl3TVRuVmZtOTNXalRCQTBqNnhnSEQzUWs2bGotVHlUM1hLYTRKczN1TGc?oc=5",
-      "publisher_url": "https://www.spa.gov.sa",
-      "published_at": null,
-      "event_at": null,
-      "indexed_at": "2026-12-30T14:15:45+00:00",
-      "id": "43bde2886bb392c7",
-      "evidence": "discovery_only"
-    },
-    {
-      "title": "سياسي / السفير الدوسري يستقبل وزير الاقتصاد والتجارة اللبناني - وكالة الأنباء السعودية",
-      "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9xdW40S014VGN5ZFQxWnJnUFR0Wml4dFlKNHctalhVLXBNemVhX2xMRDBPWmN5TnpBdGxsUlRzemliT1ZfZ1V5T1d3?oc=5",
-      "publisher_url": "https://www.spa.gov.sa",
-      "published_at": null,
-      "event_at": null,
-      "indexed_at": "2026-12-30T16:29:21+00:00",
-      "id": "6ad71844b1e8bc02",
       "evidence": "discovery_only"
     },
     {
@@ -81,17 +63,6 @@
       "event_at": null,
       "indexed_at": "2026-12-30T15:34:40+00:00",
       "id": "2dc8e5c4e7085cbb",
-      "evidence": "discovery_only"
-    },
-    {
-      "title": "سياسي / الأمين العام للجامعة العربية يطرح مبادرة للتصدي للنزاعات في الوطن العربي ومحيطه الإقليمي - وكالة الأنباء السعودية",
-      "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9VVXFaSWstVjBORlU2Zm5FNnY0RXNtcW13LTg4MzBrc2RtLUhhYlh0U0pEVWVNS2lqOENSNksyMWs1SXBpRElYaEtR?oc=5",
-      "publisher_url": "https://www.spa.gov.sa",
-      "published_at": null,
-      "event_at": null,
-      "indexed_at": "2026-12-29T10:37:04+00:00",
-      "id": "9d0d2c2818a2fd6b",
       "evidence": "discovery_only"
     },
     {
@@ -147,6 +118,39 @@
       "event_at": null,
       "indexed_at": "2026-12-29T14:31:59+00:00",
       "id": "2250bdefa2ee7d5e",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "بيئي / وزير البيئة والمياه والزراعة يكرّم «عِلم» بوسام «يُديم» الفضي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBnSUs4aHJzeXVpazFHMzFlN2lyT1VtMkE0RnJzVU9tRGJqcGRVVXp6SzM0dWVlamRZRjBGWEhoZ2tfQVRGQVVLMkpn?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-30T13:33:48+00:00",
+      "id": "d8bf92b7f92e5b5c",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "علوم وتقنيات / «كاساو» تعرض تطبيقات للتعليم والرعاية الصحية في معرض «عام الذكاء الاصطناعي 2026» - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE16QkcwcUNBZ0FtaEJ2QTVObzktQXlKaXpnSFJsZlVWTGpobG9uaUlGeDgwNTlCanVMcVh0aGFaRk5LRG1lX3c?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-30T14:10:47+00:00",
+      "id": "6d43fac5edbbc7b8",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "اقتصادي / من المعرفة إلى الاستثمار.. ورش تعزز مستقبل ريادة الأعمال في مكة المكرمة - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE0yelp4MnUwMXNsZ01rSEFVTGQyRkhWRGVNOWMxZDQ1SXU4U1JMcm9YZ2xqdFJTYXNlNV9CaGE0aVhOX19hTEhOU093?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-30T19:20:33+00:00",
+      "id": "c814a72632c0c020",
       "evidence": "discovery_only"
     }
   ],
