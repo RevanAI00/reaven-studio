@@ -26,8 +26,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, json, urllib.request, urllib.error
-          account=os.getenv("CF_ACCOUNT_ID","")
-          token=os.getenv("CF_API_TOKEN","")
+          account=os.getenv("CF_ACCOUNT_ID","").strip()
+          token=os.getenv("CF_API_TOKEN","").strip()
+          print("CF_ACCOUNT_ID present:",bool(account))
+          print("CF_ACCOUNT_ID format valid:",bool(re.fullmatch(r"[0-9a-fA-F]{32}",account)))
+          print("CF_API_TOKEN present:",bool(token))
           if not re.fullmatch(r"[0-9a-fA-F]{32}",account) or not token:
               print("::warning::Missing or invalid Cloudflare credentials")
           else:
