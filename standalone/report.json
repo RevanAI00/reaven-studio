@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-31T06:12:52.367914+00:00",
-  "status": "awaiting_ai_configuration",
+  "timestamp": "2026-12-31T06:16:41.853777+00:00",
+  "status": "no_eligible_drafts",
   "discovered": 12,
   "eligible": 0,
   "drafts": 0,
@@ -11,7 +11,7 @@
     },
     {
       "source": "وزارة البيئة والمياه والزراعة",
-      "error": "ValueError"
+      "error": "HTTPError"
     },
     {
       "source": "GDELT discovery",
@@ -19,7 +19,7 @@
     }
   ],
   "ai_errors": [],
-  "ai_enabled": false,
+  "ai_enabled": true,
   "candidates": [
     {
       "title": "عام / \"سدايا\" بالشراكة مع 11 وزارة تطلق برامج مبادرة \"سماي 2\" لرفع الإنتاجية بالذكاء الاصطناعي في بيئات الأعمال - وكالة الأنباء السعودية",
