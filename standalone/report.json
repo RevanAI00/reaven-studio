@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T06:17:14.463450+00:00",
+  "timestamp": "2026-12-31T06:32:29.331392+00:00",
   "status": "no_eligible_drafts",
   "discovered": 12,
   "eligible": 0,
@@ -15,7 +15,7 @@
     },
     {
       "source": "GDELT discovery",
-      "error": "HTTPError"
+      "error": "URLError"
     }
   ],
   "ai_errors": [],
