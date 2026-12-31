@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T06:04:26.701417+00:00",
+  "timestamp": "2026-12-31T06:07:24.086875+00:00",
   "status": "awaiting_ai_configuration",
   "discovered": 12,
   "eligible": 0,
@@ -51,17 +51,6 @@
       "evidence": "discovery_only"
     },
     {
-      "title": "عام / المنتدى السعودي للإعلام يتسلّم النسخ النهائية لـ150 مشروعًا في معسكر الابتكار الإعلامي - وكالة الأنباء السعودية",
-      "source": "وكالة الأنباء السعودية",
-      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5yZnlaMjllYWhRem5ZY3NKa1lxZkRBYU12VlRyaFozcDRxTnk0ZWdZRDBmNU5HajRNejVReElWV1J3elFmdUZEVlF3?oc=5",
-      "publisher_url": "https://www.spa.gov.sa",
-      "published_at": null,
-      "event_at": null,
-      "indexed_at": "2026-12-29T07:51:38+00:00",
-      "id": "9c2965ab527019ee",
-      "evidence": "discovery_only"
-    },
-    {
       "title": "اقتصادي / أمير منطقة حائل يطّلع على نتائج مبادرة \"التوظيف بالاستثمار الاجتماعي\" - وكالة الأنباء السعودية",
       "source": "وكالة الأنباء السعودية",
       "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBhc3I4bWtQZ0xtVXRPT19uSWhRNTJBZHhoM05za21oZG4zZnJseVI0d0lzSzhZVzJwZjdRN1V6emNKRWhneUE?oc=5",
@@ -70,6 +59,17 @@
       "event_at": null,
       "indexed_at": "2026-12-30T12:05:52+00:00",
       "id": "616c79b8d99abc06",
+      "evidence": "discovery_only"
+    },
+    {
+      "title": "عام / المنتدى السعودي للإعلام يتسلّم النسخ النهائية لـ150 مشروعًا في معسكر الابتكار الإعلامي - وكالة الأنباء السعودية",
+      "source": "وكالة الأنباء السعودية",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5yZnlaMjllYWhRem5ZY3NKa1lxZkRBYU12VlRyaFozcDRxTnk0ZWdZRDBmNU5HajRNejVReElWV1J3elFmdUZEVlF3?oc=5",
+      "publisher_url": "https://www.spa.gov.sa",
+      "published_at": null,
+      "event_at": null,
+      "indexed_at": "2026-12-29T07:51:38+00:00",
+      "id": "9c2965ab527019ee",
       "evidence": "discovery_only"
     },
     {
