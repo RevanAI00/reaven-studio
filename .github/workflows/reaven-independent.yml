@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Verify Cloudflare connection without inference
         env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -58,8 +60,8 @@ jobs:
           import os, json, urllib.request, urllib.error
           account=os.getenv("CF_ACCOUNT_ID","").strip()
           token=os.getenv("CF_API_TOKEN","").strip()
-          url="https://api.cloudflare.com/client/v4/accounts/"+account+"/ai/run/@cf/google/gemma-4-26b-a4b-it"
-          body=json.dumps({"messages":[{"role":"user","content":"اكتب كلمة مرحبا فقط. هذا اختبار تقني لا ينشر."}],"max_completion_tokens":128,"temperature":0.1}).encode()
+          url="https://api.cloudflare.com/client/v4/accounts/"+account+"/ai/run/@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+          body=json.dumps({"messages":[{"role":"user","content":"اكتب كلمة مرحبا فقط. هذا اختبار تقني لا ينشر."}],"max_tokens":128,"temperature":0.1}).encode()
           try:
               req=urllib.request.Request(url,data=body,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=45) as r: obj=json.load(r)
@@ -93,16 +95,27 @@ jobs:
       - name: Preserve independent report and dedup history
         if: success()
         run: |
-          cp standalone-output/report.json standalone/report.json
-          cp standalone-output/history-next.json standalone/history.json
           git config user.name "REAVEN Newsroom"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add standalone/report.json standalone/history.json
-          if ! git diff --cached --quiet; then
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp standalone-output/report.json standalone/report.json
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("standalone/history.json")
+          old=json.loads(p.read_text()).get("ids",[]) if p.exists() else []
+          new=json.loads(Path("standalone-output/history-next.json").read_text()).get("ids",[])
+          p.write_text(json.dumps({"ids":sorted(set(old+new))[-1000:]},indent=2))
+          PY
+            git add standalone/report.json standalone/history.json
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "Update independent newsroom report [skip ci]"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "::error::Unable to persist report after three attempts; artifact retained."
+          exit 1
       - name: Save independent report and review files
         if: always()
         uses: actions/upload-artifact@v4
