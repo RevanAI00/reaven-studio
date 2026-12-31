@@ -73,6 +73,27 @@ jobs:
           except urllib.error.HTTPError as e: print("::warning::Arabic inference HTTP "+str(e.code))
           except Exception as e: print("::warning::Arabic inference "+type(e).__name__)
           PY
+      - name: Verify Gemini key and Arabic generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.getenv("GEMINI_API_KEY","").strip()
+          if not key:
+              print("::warning::Gemini key missing")
+          else:
+              url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
+              data=json.dumps({"contents":[{"parts":[{"text":"اكتب كلمة مرحبا فقط"}]}],"generationConfig":{"maxOutputTokens":128}}).encode()
+              try:
+                  req=urllib.request.Request(url,data=data,headers={"x-goog-api-key":key,"Content-Type":"application/json"})
+                  with urllib.request.urlopen(req,timeout=45) as r: obj=json.load(r)
+                  parts=obj.get("candidates",[{}])[0].get("content",{}).get("parts",[])
+                  if any(p.get("text") for p in parts): print("Gemini Arabic generation verified")
+                  else: print("::warning::Gemini returned no text")
+              except urllib.error.HTTPError as e: print("::warning::Gemini HTTP "+str(e.code))
+              except Exception as e: print("::warning::Gemini "+type(e).__name__)
+          PY
       - name: Validate and discover news
         env:
           REAVEN_AI_ENABLED: ${{ vars.REAVEN_AI_ENABLED != 'false' && 'true' || 'false' }}
