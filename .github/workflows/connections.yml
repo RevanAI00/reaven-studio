@@ -73,17 +73,14 @@ jobs:
               failed=True
           raise SystemExit(int(failed))
           PY
-
-  recover-once:
-    needs: probe
-    if: github.event_name == 'push' && github.repository == 'RevanAI00/reaven-studio' && github.ref == 'refs/heads/main' && github.event.before == '3a13f5bafab7006eb97d769c96be0cd677a0837e' && github.run_attempt == 1 && vars.REAVEN_PAUSE_PUBLISH != 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Request January 1 recovery only
+      - name: Check delivery
+        working-directory: cinema
         env:
-          GH_TOKEN: ${{ github.token }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
-          test "$(TZ=Asia/Riyadh date +%F)" = 2027-01-01
-          gh workflow run cinema.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=recover-today
+          python - <<'PY'
+          import publish as p
+          for key in ["6b37d7717dc5efb273520b98","6b37d77c5491fab3503cb793","6b37d7ed4ded4d9c910a565c","6b37d7f95871fb99d58212bc"]:
+              result=p.gql('{post(input:{id:"'+key+'"}){status sentAt externalLink}}')['post']
+              print('Delivery',result['status'],result['sentAt'],(result['externalLink'] or '').split('?')[0])
+          PY
