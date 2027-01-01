@@ -59,8 +59,15 @@ START=date(2027,1,1)
 def selection(topic,day=None):
     day=day or datetime.now(timezone(timedelta(hours=3))).date()
     offset=(day-START).days
-    if offset<0 or offset>=333:
+    from season import INSERTS,SPECIAL
+    if offset<0 or offset>=400:
         raise RuntimeError('No unused episode for this date. Extend the catalog before publishing.')
+    slot=offset*3+SLOTS.index(topic)
+    if slot in INSERTS:
+        text=INSERTS[slot]
+        return text,SPECIAL[text][1]
+    offset,idx=divmod(slot-sum(pos<slot for pos in INSERTS),3)
+    topic=SLOTS[idx]
     if offset<10:
         index=(offset+{'journey':3,'moon':4,'parable':5}[topic])%10
         text=stories[topic][index]

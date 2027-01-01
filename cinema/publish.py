@@ -127,7 +127,13 @@ def claim(platform,text):
 def publish(topic):
     text,source,*_=Path('review.txt').read_text(encoding='utf8').split('\n')
     is_fiction=text in BY_SCRIPT
-    if is_fiction:
+    from season import SPECIAL
+    if text in SPECIAL:
+        title,label=SPECIAL[text]
+        if source!=label or selection(topic)!=(text,source):
+            raise SystemExit('Season episode mismatch')
+        is_fiction=source==FICTION_LABEL
+    elif is_fiction:
         if source!=FICTION_LABEL or selection(topic)!=(text,source):
             raise SystemExit('Fiction must match the selected episode and its label')
         title=BY_SCRIPT[text]

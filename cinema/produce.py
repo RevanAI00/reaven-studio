@@ -49,6 +49,11 @@ if __name__ == '__main__':
     os.environ.pop('GEMINI_API_KEY',None)
     from narration import narrate
     narrate(text)
+    from season import SHORTS
+    if text in SHORTS:
+        from vertical import encode
+        encode(SHORTS[text][0])
+        sys.exit(0)
     subprocess.run([sys.executable,str(here/'render.py')],check=True)
     from outro import append_outro
     append_outro()
