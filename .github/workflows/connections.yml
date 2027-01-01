@@ -74,7 +74,7 @@ jobs:
               failed=True
           raise SystemExit(int(failed))
           PY
-      - name: Check delivery
+      - name: Check January 1 delivery receipts
         working-directory: cinema
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
