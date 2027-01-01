@@ -253,11 +253,18 @@ def valley(t,stage):
             d.ellipse((xx-r,577-n*13,xx+r,599-n*13),(95+12*n,74+9*n,66+6*n))
     return im
 
+from optics import Director
+director=Director(cues,story,D,os.environ.get('GITHUB_RUN_ID','local'))
+print('Selected shots:',[(round(a,2),i+1) for a,b,i in director.plan],flush=True)
+
 def render(frame):
     global active_frame
     active_frame=frame
     points.clear()
     t=frame/F
+    insert=director.insert(t)
+    if insert is not None:
+        return captioned(insert,t)
     u=t/D
     act=int(t>=cut1)+int(t>=cut2)
     def when(keys, fallback):
@@ -718,7 +725,7 @@ def render(frame):
     paste(im,shadow,X,Y,2*f,.43*f)
     X,Y,f=proj((lx,ly,0))
     if not hide_lamp:paste(im,glow,X,Y,2*f,.5*f)
-    im=im.resize((1080,1920),Image.Resampling.BILINEAR)
+    im=director.background(im,dist).resize((1080,1920),Image.Resampling.BILINEAR)
     d=ImageDraw.Draw(im)
     for (X,Y,f),r,c in sorted(((proj(p),r,c) for p,r,c in points),key=lambda v:v[0][2]):
         w=math.hypot(r[0]*right.x,r[1]*right.y)
@@ -759,6 +766,11 @@ def render(frame):
             d.line((px,py,px+177,py+304),(154,77,38),31)
             d.ellipse((px+36,py+89,px+219,py+291),cream)
             d.line((px+133,py+247,px+370,py+610),coat,139)
+    return captioned(im,t)
+
+def captioned(im,t):
+    im=director.finish(im)
+    d=ImageDraw.Draw(im)
     for a,b,line in subs:
         if a<=t<b:
             d.text((540,246),line,font=caption_font(line),anchor='mm',fill='white',stroke_width=6,stroke_fill=ink)
