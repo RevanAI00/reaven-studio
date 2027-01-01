@@ -106,6 +106,28 @@ cut1,cut2=cue_after(.21),cue_after(.63)
 def smooth(v):
     v=clamp(v)
     return v*v*(3-2*v)
+import hashlib
+variant=hashlib.sha256(story.encode()).digest()[0]%4
+coat,red=[((28,120,132),(204,63,38)),((60,78,139),(234,145,41)),((113,61,99),(240,157,61)),((45,111,87),(194,75,43))][variant]
+if race:coat,red=(175,49,46),(248,193,52)
+if space:coat,red=(62,73,129),(64,184,179)
+voice=np.frombuffer(sp.check_output([ff,'-v','error','-i','voice.mp3','-ac','1','-ar','16000','-f','f32le','-']),dtype='<f4')
+samples=round(16000*tempo/F)
+power=np.sqrt(np.mean(np.pad(voice,(0,(-len(voice))%samples)).reshape(-1,samples)**2,axis=1))
+power=np.convolve(power,[.18,.64,.18],mode='same')/max(.001,np.percentile(power,94))
+raw=Path('review.txt').read_text(encoding='utf8').splitlines()[0] if Path('review.txt').exists() else story
+question=raw.split('؟',1)[0] if '؟' in raw[:95] else ''
+def clean(v):return re.sub('[^ء-ي]','',v)
+def spoken_until():
+    if not question:return 0
+    length=0
+    for a,b,line in cues:
+        n=len(clean(line))
+        if length+n>=len(clean(question)):
+            return min(7.,a+(b-a)*(len(clean(question))-length)/max(1,n))
+        length+=n
+    return 0
+talk_end=spoken_until()
 def render(frame):
     global active_frame
     active_frame=frame
@@ -136,6 +158,13 @@ def render(frame):
     tilt=.03*sin(t*2)+.072*react-(.096 if look else 0)
     gesture=smooth((t-cut1)/.7) if act==1 else smooth((t-cut2)/.75)
     reach=smooth((t-cut2-1.3)/1.5) if meet else 0
+    speaking=t<talk_end and frame<len(power)
+    jaw=clamp((power[frame]-.08)*1.18) if speaking else 0
+    cheer=reach if meet else smooth((u-.73)*6)
+    worry=max(react,1.0 if any(x in phrase for x in ('الإساءة','خصومة','حزن','خطئهم','متعب')) else 0)
+    surprise=1.0 if look or (speaking and t<1.15) else 0.
+    reading=act==1 and not(space or race) and not late
+    if reading:tilt=.047+.016*sin(t*3)
     # local +X is forward, Z up
     for i in (-1,1):
         s=str(i)
@@ -161,6 +190,9 @@ def render(frame):
         if running:
             wrist=(.22+.34*step*i,.36*i,1.22+.23*step*i+bob)
             elbow=(-.16+.24*step*i,.37*i,1.04+bob)
+        if reading:
+            wrist=(.49,.24*i,1.15+bob+.032*sin(3*t))
+            elbow=(.16,.37*i,1.01+bob)
         limb('arm'+s,(0,.24*i,1.36+bob),elbow,.105,coat)
         limb('sleeve'+s,elbow,wrist,.096,coat)
         ball('hand'+s,wrist,(.132,.088,.074) if act and i==-1 else .108,cream)
@@ -168,6 +200,21 @@ def render(frame):
             ball('thumb',(wrist[0]-.01,wrist[1]-.053,wrist[2]+.062),.048,cream)
         if i==-1:hand=wrist
     ball('coat',(0,0,1.08+bob),(.286,.327,.475),coat)
+    if reading:
+        # Two hinged page blocks lifted by the wrists.
+        for side in (-1,1):
+            for n in range(9):
+                v=n/8
+                for j in range(5):
+                    ball(f'book{side}/{n}/{j}',(.37+.058*j,side*(.025+.196*v),hand[2]+.054+.07*v+.019*j),(.055,.027,.021),(250,222,164) if j<4 else (113,51,36))
+        flip=pi*smooth((t-cut1-.45)/1.5)
+        for n in range(10):
+            r=.022*n
+            ball('page'+str(n),(.48,r*cos(flip),hand[2]+.13+r*sin(flip)),(.107,.023,.018),(255,244,208))
+    for j in range(3):
+        ball('button'+str(j),(.286,0,1.25-.128*j+bob),.025,(242,183,77))
+    if race or variant==1:
+        limb('trim',(.27,-.1,1.29+bob),(.27,-.11,.94+bob),.019,red)
     ball('pack',(-.285,0,1.13+bob),(.167,.272,.33),(143,74,45))
     ball('flap',(-.30,0,1.29+bob),(.18,.28,.19),(184,104,55))
     if garden:
@@ -180,18 +227,34 @@ def render(frame):
     h=1.827+bob
     ball('head',(0,0,h),(.416,.438,.425),cream)
     for i in (-1,1):
-        ball('eye'+str(i),(.379,.161*i,h-.04-tilt),(.034,.034,.009 if t%3.3<.13 else .063),ink)
+        ball('eye'+str(i),(.391,.161*i,h-.04-tilt),(.034,.034,.009 if t%3.3<.13 else .061+.014*surprise-.014*cheer),ink)
         ball('ear'+str(i),(-.03,.419*i,h-.07),.08,cream)
+    # Face curves are placed on the head surface so profile shots occlude them.
+    def facepoint(y0,z0):
+        return (.417*math.sqrt(max(.01,1-(y0/.438)**2-(z0/.425)**2)),y0,h+z0)
+    mouth_z=-.201-.38*tilt
+    for side in (-1,1):
+        for j in range(7):
+            v=j/6
+            zz=.057-.64*tilt+.024*sin(v*pi)+.043*surprise+.036*worry*(1-v)-.019*cheer
+            ball(f'brow{side}/{j}',facepoint(side*(.095+.123*v),zz),.014,(67,40,37))
+    for j in range(13):
+        v=j/6-1
+        zz=mouth_z+(.045*cheer-.024*worry+.014)*v*v
+        ball('lip'+str(j),facepoint(v*(.089+.022*cheer-.027*surprise),zz),(.018,.015,.009+.052*jaw*math.sqrt(max(0,1-v*v))),(74,32,37))
+    if jaw>.45:
+        px,py,pz=facepoint(0,mouth_z-.021)
+        ball('tongue',(px+.014,py,pz),(.012,.041,.013*jaw),(212,100,93))
     ball('hair',(-.105,0,h+.14),(.416,.46,.37),ink)
     for j in range(13):
         a=j*.48
-        ball('locks'+str(j),(.32*cos(a)-.03,.35*sin(a),h+.22+.046*cos(4*a)),(.145,.139,.18+.09*(1-cos(a))),ink)
+        ball('locks'+str(j),(.32*cos(a)-.03,.35*sin(a),h+.22+.046*cos(4*a)+.104*max(0,cos(a))),(.145,.139,.18+.09*(1-cos(a))),ink)
     if meet:
         # A contemporary friend faces Salem across the terrace.
         other_start=len(points)
         Xf=1.43
         hf=1.78+.025*sin(t*3+.5)
-        green=(58,111,94)
+        green=(201,115,43) if together else [(48,106,109),(58,111,94),(97,76,130),(38,102,133)][variant]
         for side in (-1,1):
             sy=.14*side
             limb('otherLeg'+str(side),(Xf,sy,.84),(Xf,sy,.12),.108,ink)
@@ -206,11 +269,16 @@ def render(frame):
             ball('otherEye'+str(side),(Xf-.38,.15*side,hf-.055),(.033,.03,.055),ink)
         ball('otherBody',(Xf,0,1.07),(.30,.33,.47),green)
         ball('otherHead',(Xf,0,hf),(.413,.424,.416),(214,159,113))
+        for j in range(11):
+            v=j/5-1
+            ball('otherSmile'+str(j),(Xf-.368-.013*reach,.085*v,hf-.196+(.016+.038*reach)*v*v),.015,(83,44,38))
         ball('otherHair',(Xf+.065,0,hf+.227),(.45,.45,.279),(65,42,47))
         for j in range(7):
             ball('otherCurl'+str(j),(Xf-.29,.104*(j-3),hf+.22+.05*sin(j)),.12,(65,42,47))
         ball('otherCollar',(Xf,0,1.411),(.32,.34,.12),(245,177,69))
         if together:
+            ball('childCap',(Xf,0,hf+.33),(.465,.445,.227),(44,104,153))
+            ball('childVisor',(Xf-.36,0,hf+.221),(.241,.361,.042),(34,68,110))
             adjusted=[]
             for pos,rad,color in points[other_start:]:
                 px,py,pz=pos
@@ -230,6 +298,8 @@ def render(frame):
         limb('wire'+str(i),(lx+.10*i,ly-.047,lz-.14),(lx+.10*i,ly-.047,lz+.14),.012,ink)
     # camera cuts
     angle,dist,target,elev=[(-.78+t*.065,3.65,1.39,.04),(-2.36,6.4,1.05,.34),(-.33,3.37,1.5,.025),(-1.42,3.19,.62,.14),(-1.8+.49*sin(t*.53),5.32,1.13,.09),(-2.95,7.7,1.31,.23),(-.5-.7*(u-.7)*3,4.62,1.19,.04),(-1.54,5.4+(u-.9)*19,1.15,.14)][sum(u>v for v in (.14,.245,.385,.475,.612,.745,.903))]
+    if speaking:
+        angle,dist,target,elev=(-.36-.14*sin(t),3.75-.15*sin(t),1.43,.008)
     if act==1:
         angle,dist,target,elev=(-1.35+.34*sin(t*.65),4.95-.83*gesture,1.30,.055)
     if act==2:
@@ -238,6 +308,7 @@ def render(frame):
     if act==1 and late and not space and not running:
         angle,dist,target,elev=(-.68+.09*sin(t),3.92,1.38,.06)
     if meet and finale:dist=5.6 if not race else 7.75
+    if meet and not race:angle=-1.17+.09*sin(t*.7)
     if together:angle=-1.56+.12*sin(t)
     if tree_demo:angle,dist,target,elev=(-1.6+.61*sin(t*1.3),6.5,1.1,.17)
     if together:dist=7.1 if brook else 6.55
@@ -459,7 +530,11 @@ else:
         if frame%100==0:print(frame,N,flush=True)
     proc.stdin.close()
     assert proc.wait()==0
-    sp.run([ff,'-loglevel','error','-y','-i','silent.mp4','-i','voice.mp3','-af',f'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=44100,atempo={tempo},apad=pad_dur=0.5','-shortest','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart','draft.mp4'],check=True)
+    from foley import mix_track
+    marked=lambda keys,fallback:next((a for a,b,line in cues if any(word in line for word in keys)),fallback)
+    mix_track(D,tempo,cut1,cut2,cue_after(.10),friend,race,space,
+              marked(('جدول','توقفا'),cut2) if 'جدول' in story else cut2,
+              marked(('وصل سالم','متأخرا'),cue_after(.79)) if 'جدول' in story else cut2)
     assert abs(duration('draft.mp4')-D)<.2
     bpy.ops.wm.save_as_mainfile(filepath=str(Path('traveler.blend').resolve()))
 
