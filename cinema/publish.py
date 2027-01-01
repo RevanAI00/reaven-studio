@@ -128,7 +128,14 @@ def publish(topic):
     text,source,*_=Path('review.txt').read_text(encoding='utf8').split('\n')
     is_fiction=text in BY_SCRIPT
     from season import SPECIAL
-    if text in SPECIAL:
+    if topic=='world':
+        from library import START,publishing_day
+        from world import episode
+        if selection(topic)!=(text,source):
+            raise SystemExit('World episode mismatch')
+        title=episode((publishing_day()-START).days)[0]
+        is_fiction=True
+    elif text in SPECIAL:
         title,label=SPECIAL[text]
         if source!=label or selection(topic)!=(text,source):
             raise SystemExit('Season episode mismatch')
@@ -155,6 +162,8 @@ def publish(topic):
             from season import LAB_TEXT
             if text in LAB_TEXT:
                 tags='#fyp #explore #viral #tiktok #ورشة_سالم' if platform=='tiktok' else '#ورشة_سالم #خدع_بصرية #تجارب' if LAB_TEXT[text][0]%2==0 else '#ورشة_سالم #اختراعات #تجارب'
+            if topic=='world':
+                tags='#fyp #explore #viral #tiktok #عالم_سالم' if platform=='tiktok' else '#عالم_سالم #روبوت #مغامرات'
             caption=title+'\n'+source+'\n'+tags
             if platform=='youtube':
                 token=youtube_token()
@@ -180,7 +189,7 @@ def deliver(topic):
     if (env.get('GITHUB_REPOSITORY') != 'RevanAI00/reaven-studio'
             or env.get('GITHUB_REF') != 'refs/heads/main'
             or not (event == 'schedule' or recovery)
-            or topic not in ('journey', 'parable', 'moon')):
+            or topic not in ('journey', 'parable', 'moon', 'world')):
         raise SystemExit('Only scheduled or explicit recovery on main')
     from library import publishing_day
     day = publishing_day().isoformat()

@@ -59,6 +59,9 @@ START=date(2027,1,1)
 def selection(topic,day=None):
     day=day or publishing_day()
     offset=(day-START).days
+    if topic=='world':
+        from world import selected
+        return selected(offset)
     from season import INSERTS,SPECIAL
     from season import daily
     if offset<0 or offset>=800:

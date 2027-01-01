@@ -35,7 +35,7 @@ if __name__ == '__main__':
         text,source=(here/'demo.txt').read_text(encoding='utf8').strip(),''
     else:
         text,source=selection(topic)
-        if os.getenv('GEMINI_API_KEY'):
+        if topic!='world' and os.getenv('GEMINI_API_KEY'):
             try:
                 text,source=script(topic)
             except Exception:
@@ -47,6 +47,17 @@ if __name__ == '__main__':
         flag.unlink()
     Path('review.txt').write_text(text+'\n'+source+'\nللمراجعة فقط',encoding='utf8')
     os.environ.pop('GEMINI_API_KEY',None)
+    if topic=='world':
+        import asyncio
+        from library import START,publishing_day
+        from world import selected
+        from world_voice import talk
+        from world_render import make
+        day=(publishing_day()-START).days
+        if selected(day)!=(text,source):raise RuntimeError('Publishing day changed')
+        asyncio.run(asyncio.wait_for(talk(day),timeout=450))
+        make(day)
+        sys.exit(0)
     from narration import narrate
     narrate(text)
     from season import SHORTS,LAB_TEXT
