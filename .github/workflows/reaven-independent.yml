@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and discover news
         env:
-          REAVEN_AI_ENABLED: ${{ vars.REAVEN_AI_ENABLED == 'true' && vars.REAVEN_FREE_PLAN_CONFIRMED == 'true' && 'true' || 'false' }}
+          REAVEN_AI_ENABLED: ${{ github.ref == 'refs/heads/main' && vars.REAVEN_AI_ENABLED == 'true' && vars.REAVEN_FREE_PLAN_CONFIRMED == 'true' && 'true' || 'false' }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
@@ -34,7 +34,7 @@ jobs:
             python3 -c 'import json; p="standalone-output/report.json"; d=json.load(open(p)); d["status"]="rendered_review_required"; open(p,"w").write(json.dumps(d,ensure_ascii=False,indent=2))'
           fi
       - name: Preserve independent report and dedup history
-        if: success()
+        if: success() && github.ref == 'refs/heads/main'
         run: |
           git config user.name "REAVEN Newsroom"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
