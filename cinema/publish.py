@@ -178,7 +178,8 @@ def deliver(topic):
             or not (event == 'schedule' or recovery)
             or topic not in ('journey', 'parable', 'moon')):
         raise SystemExit('Only scheduled or explicit recovery on main')
-    day = datetime.now(timezone(timedelta(hours=3))).date().isoformat()
+    from library import publishing_day
+    day = publishing_day().isoformat()
     if not claim('daily-'+topic, day):
         print('Daily slot already reserved', day, topic)
         return

@@ -46,6 +46,7 @@ jobs:
       actions: read
     outputs:
       proceed: ${{ steps.guard.outputs.proceed }}
+      day: ${{ steps.guard.outputs.day }}
     steps:
       - id: guard
         env:
@@ -54,15 +55,20 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             api="repos/$GITHUB_REPOSITORY/actions"
-            day=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at[:10]')
-            [[ "$day" == "$(TZ=Asia/Riyadh date +%F)" ]] || exit 1
-            [[ "$(TZ=Asia/Riyadh date +%H)" -ge 18 ]] || exit 1
-            # Retry missing topics even if a previous scheduled run failed.
+            created=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at')
+            # Publishing day runs 18:00 Riyadh through 17:59 the next day.
+            stamp=$(date -u -d "$created" +%s)
+            day=$(date -u -d "@$((stamp-54000))" +%F)
+            echo "day=$day" >> "$GITHUB_OUTPUT"
             echo "Scheduled for $day"
+          else
+            echo "day=$(TZ=Asia/Riyadh date +%F)" >> "$GITHUB_OUTPUT"
           fi
           echo "proceed=true" >> "$GITHUB_OUTPUT"
   produce:
     needs: [checks, gate]
+    env:
+      REAVEN_DAY: ${{ needs.gate.outputs.day }}
     if: needs.gate.outputs.proceed == 'true' && github.event.repository.private == false && github.event_name != 'push'
     permissions:
       contents: write
@@ -85,7 +91,7 @@ jobs:
           TOPIC: ${{ matrix.theme }}
         run: |
           set -euo pipefail
-          day=$(TZ=Asia/Riyadh date +%F)
+          day="$REAVEN_DAY"
           digest=$(printf %s "$day" | sha256sum | cut -d' ' -f1)
           ref="tags/reaven-published/daily-$TOPIC/$digest"
           rows=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/$ref")

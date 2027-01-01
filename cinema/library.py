@@ -57,7 +57,7 @@ from datetime import datetime, timedelta, timezone
 SLOTS=('journey','parable','moon')
 START=date(2027,1,1)
 def selection(topic,day=None):
-    day=day or datetime.now(timezone(timedelta(hours=3))).date()
+    day=day or publishing_day()
     offset=(day-START).days
     from season import INSERTS,SPECIAL
     if offset<0 or offset>=400:
@@ -81,3 +81,8 @@ def selection(topic,day=None):
 
 def offline(topic):
     return selection(topic)[0]
+
+def publishing_day():
+    import os
+    fixed=os.getenv('REAVEN_DAY')
+    return date.fromisoformat(fixed) if fixed else datetime.now(timezone(timedelta(hours=3))).date()
