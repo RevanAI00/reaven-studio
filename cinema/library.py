@@ -60,9 +60,14 @@ def selection(topic,day=None):
     day=day or publishing_day()
     offset=(day-START).days
     from season import INSERTS,SPECIAL
-    if offset<0 or offset>=400:
-        raise RuntimeError('No unused episode for this date. Extend the catalog before publishing.')
+    from season import daily
+    if offset<0 or offset>=800:
+        raise RuntimeError('No unused episode for this date.')
+    if 1<=offset<=600 and topic!='journey':
+        return daily(offset,topic)
     slot=offset*3+SLOTS.index(topic)
+    if offset>600:slot-=1200
+    elif offset>0:slot=offset+2
     if slot in INSERTS:
         text=INSERTS[slot]
         return text,SPECIAL[text][1]

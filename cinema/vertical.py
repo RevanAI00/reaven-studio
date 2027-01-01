@@ -429,10 +429,10 @@ def scene(n):
         return im
     return D,mp,speed,frame
 
-def encode(n):
+def encode(n,renderer=scene):
     dest=Path('draft.mp4')
     start=time.time()
-    D,mp,speed,frame=scene(n)
+    D,mp,speed,frame=renderer(n)
     temp=Path('temp.mp4')
     frames=math.ceil(D*FPS)
     proc=sp.Popen([FF,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-s','540x960','-r',str(FPS),'-pix_fmt','rgb24','-i','-','-i',str(mp),'-vf','scale=1080:1920:flags=bicubic,format=yuv420p','-af',f'highpass=f=72,loudnorm=I=-16:TP=-2:LRA=8,aresample=44100,atempo={speed},apad=pad_dur=0.5','-c:v','libx264','-preset','ultrafast','-threads','2','-crf','20','-c:a','aac','-b:a','144k','-movflags','+faststart','-shortest',str(temp)],stdin=sp.PIPE)

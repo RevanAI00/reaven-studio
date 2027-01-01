@@ -49,7 +49,11 @@ if __name__ == '__main__':
     os.environ.pop('GEMINI_API_KEY',None)
     from narration import narrate
     narrate(text)
-    from season import SHORTS
+    from season import SHORTS,LAB_TEXT
+    if text in LAB_TEXT:
+        from workshop import make
+        make(*LAB_TEXT[text])
+        sys.exit(0)
     if text in SHORTS:
         from vertical import encode
         encode(SHORTS[text][0])

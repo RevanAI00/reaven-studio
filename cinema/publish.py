@@ -137,11 +137,12 @@ def publish(topic):
         if source!=FICTION_LABEL or selection(topic)!=(text,source):
             raise SystemExit('Fiction must match the selected episode and its label')
         title=BY_SCRIPT[text]
-    elif text not in stories[topic] or text==extras['parable'][0]:
-        print('Review only: unlisted or previously posted')
-        return
     else:
-        title=TITLES[topic][stories[topic].index(text)]
+        original=next((key for key in stories if text in stories[key]),None)
+        if not original or text==extras['parable'][0] or (original!=topic and selection(topic)!=(text,source)):
+            print('Review only: unlisted or previously posted')
+            return
+        title=TITLES[original][stories[original].index(text)]
     assets={}
     failed=[]
     for platform in DEST:
@@ -151,6 +152,9 @@ def publish(topic):
             continue
         try:
             tags='#fyp #explore #viral #tiktok #قصص' if platform=='tiktok' else '#قصص #قصص_قصيرة #معلومات' if topic=='moon' and not is_fiction else '#قصص #قصص_قصيرة #قصة_وعبرة'
+            from season import LAB_TEXT
+            if text in LAB_TEXT:
+                tags='#fyp #explore #viral #tiktok #ورشة_سالم' if platform=='tiktok' else '#ورشة_سالم #خدع_بصرية #تجارب' if LAB_TEXT[text][0]%2==0 else '#ورشة_سالم #اختراعات #تجارب'
             caption=title+'\n'+source+'\n'+tags
             if platform=='youtube':
                 token=youtube_token()
