@@ -3,7 +3,7 @@ import subprocess
 import numpy as np
 import imageio_ffmpeg
 
-def mix_track(duration,tempo,cut1,cut2,bridge_end,friend,race,space,brook_start,brook_end):
+def mix_track(duration,tempo,cut1,cut2,bridge_end,friend,race,space,brook_start,brook_end,gait=None):
     ff=imageio_ffmpeg.get_ffmpeg_exe()
     rate=44100
     n=round(duration*rate)
@@ -32,7 +32,10 @@ def mix_track(duration,tempo,cut1,cut2,bridge_end,friend,race,space,brook_start,
     if not race:water(bridge_end,cut1)
     if race:water(brook_start,brook_end)
     speed=9 if race else 5.5
-    for at in np.arange(np.pi/(2*speed),(brook_start if race else cut1-.5),np.pi/speed):
+    windows=gait or [(0,brook_start if race else cut1-.5,speed)]
+    for at in [v for a,b,hz in windows for v in np.arange(np.pi/(2*hz),b,np.pi/hz) if v>=a]:
+        if gait:
+            event(at+.105,.10,lambda x:.013*np.exp(-35*x)*rng.normal(size=len(x)))
         timber=not race and at>bridge_end
         pitch=(162 if timber else 91)*rng.uniform(.88,1.12)
         event(at,.24,lambda x:np.exp(-24*x)*(.042*np.sin(6.283*(pitch-70*x)*x)+.014*rng.normal(size=len(x))))
@@ -43,6 +46,7 @@ def mix_track(duration,tempo,cut1,cut2,bridge_end,friend,race,space,brook_start,
             event(at,.38,lambda x:.01*np.sin(np.pi*x/.38)**2*rng.normal(size=len(x)))
     if friend and not race:
         event(cut2+2.53,.18,lambda x:.024*np.exp(-31*x)*rng.normal(size=len(x)))
+    if gait:cut2=brook_start+1.6
     if not space:
         for at in (cut2+.35,cut2+.62,duration-2.1,duration-1.91):
             event(at,.16,lambda x:.009*np.sin(np.pi*x/.16)**2*np.sin(6.283*x*(2100+2300*x)))
