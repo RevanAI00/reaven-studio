@@ -1,0 +1,62 @@
+name: REAVEN connection check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/connections.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Verify accounts without posting
+        working-directory: cinema
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+        run: |
+          python - <<'PY'
+          import publish as p
+          failed = False
+          if p.env.get('BUFFER_API_KEY'):
+              try:
+                  orgs = p.gql('{account{organizations{id}}}')['account']['organizations']
+                  print('Buffer authenticated',bool(orgs))
+                  for org in orgs:
+                      rows=p.gql('query($org:OrganizationId!){channels(input:{organizationId:$org}){name service type}}',org=org['id'])['channels']
+                      for r in rows:
+                          if r['service'] in ('tiktok','instagram'):
+                              print('Buffer channel',r['service'],r['type'],'handle matches',r['name'].lower().lstrip('@')=='reavenmedia')
+                  for platform in ('instagram','tiktok'):
+                      try:
+                          p.channel(platform)
+                          print(platform,'matched')
+                      except Exception:
+                          print(platform,'not matched')
+                          failed=True
+              except Exception as e:
+                  print('Buffer check failed',type(e).__name__,str(e) if type(e)==RuntimeError and str(e).startswith('HTTP ') else '')
+                  failed=True
+          else:
+              print('Buffer key missing')
+              failed=True
+          if p.env.get('YOUTUBE_OAUTH_JSON'):
+              try:
+                  p.youtube_token()
+                  print('YouTube matched')
+              except Exception as e:
+                  print('YouTube check failed',type(e).__name__)
+                  failed=True
+          else:
+              print('YouTube authorization missing')
+          raise SystemExit(int(failed))
+          PY
