@@ -150,7 +150,20 @@ def publish(topic):
     if failed:
         raise SystemExit('Check delivery before retrying: '+','.join(failed))
 
+def deliver(topic):
+    from datetime import datetime, timezone, timedelta
+    event = env.get('GITHUB_EVENT_NAME')
+    recovery = event == 'workflow_dispatch' and env.get('REAVEN_MODE') == 'recover-today'
+    if (env.get('GITHUB_REPOSITORY') != 'RevanAI00/reaven-studio'
+            or env.get('GITHUB_REF') != 'refs/heads/main'
+            or not (event == 'schedule' or recovery)
+            or topic not in ('journey', 'parable', 'moon')):
+        raise SystemExit('Only scheduled or explicit recovery on main')
+    day = datetime.now(timezone(timedelta(hours=3))).date().isoformat()
+    if not claim('daily-'+topic, day):
+        print('Daily slot already reserved', day, topic)
+        return
+    publish(topic)
+
 if __name__=='__main__':
-    if env.get('GITHUB_REPOSITORY')!='RevanAI00/reaven-studio' or env.get('GITHUB_REF')!='refs/heads/main' or env.get('GITHUB_EVENT_NAME')!='schedule':
-        raise SystemExit('Scheduled main only')
-    publish(sys.argv[1])
+    deliver(sys.argv[1])
