@@ -61,6 +61,7 @@ jobs:
           else:
               print('Buffer key missing')
               failed=True
+              failed=True
           if p.env.get('YOUTUBE_OAUTH_JSON'):
               try:
                   p.youtube_token()
@@ -70,5 +71,6 @@ jobs:
                   failed=True
           else:
               print('YouTube authorization missing')
+              failed=True
           raise SystemExit(int(failed))
           PY
