@@ -74,17 +74,6 @@ jobs:
               failed=True
           raise SystemExit(int(failed))
           PY
-      - name: Check January 1 delivery receipts
-        working-directory: cinema
-        env:
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: |
-          python - <<'PY'
-          import publish as p
-          for key in ["6b37d7717dc5efb273520b98","6b37d77c5491fab3503cb793","6b37d7ed4ded4d9c910a565c","6b37d7f95871fb99d58212bc","6b37d86d4ded4d9c910a8f66","6b37d8794ded4d9c910a96e9"]:
-              result=p.gql('{post(input:{id:"'+key+'"}){status sentAt externalLink}}')['post']
-              print('Delivery',result['status'],result['sentAt'],(result['externalLink'] or '').split('?')[0])
-          PY
       - name: Check scheduled runs
         env:
           GH_TOKEN: ${{ github.token }}
