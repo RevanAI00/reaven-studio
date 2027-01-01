@@ -95,7 +95,16 @@ garden=Path('garden.flag').exists()
 coat=(70,103,173) if garden else (39,131,143)
 red=(224,68,36)
 brand=ImageFont.truetype(fontpath,29)
-font=ImageFont.truetype(fontpath,76)
+# The subtitles already contain shaped glyphs in visual order. Do not run bidi twice.
+from functools import lru_cache
+@lru_cache(maxsize=128)
+def caption_font(line):
+    for size in range(76, 29, -2):
+        face=ImageFont.truetype(fontpath,size,layout_engine=ImageFont.Layout.BASIC)
+        left,_,right,_=face.getbbox(line,stroke_width=6)
+        if right-left<=900:
+            return face
+    raise ValueError('Caption exceeds safe width')
 def render(frame):
     points.clear()
     t=frame/F
@@ -232,7 +241,7 @@ def render(frame):
         d.ellipse((2*X,2*Y,2*X+4,2*Y+4),(255,208,110))
     for a,b,line in subs:
         if a<=t<b:
-            d.text((540,246),line,font=font,anchor='mm',fill='white',stroke_width=6,stroke_fill=ink)
+            d.text((540,246),line,font=caption_font(line),anchor='mm',fill='white',stroke_width=6,stroke_fill=ink)
             d.rounded_rectangle((496,330,584,336),2,(255,188,76))
             break
     d.text((540,1752),'R E A V E N   /   M E D I A',anchor='mm',font=brand,fill='white',stroke_width=1,stroke_fill=ink)
