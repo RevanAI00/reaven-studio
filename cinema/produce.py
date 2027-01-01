@@ -30,16 +30,21 @@ def script(topic):
     return text, source
 if __name__ == '__main__':
     topic = sys.argv[1]
-    from library import offline
+    from library import selection,extras
     if topic=='demo':
         text,source=(here/'demo.txt').read_text(encoding='utf8').strip(),''
     else:
-        text,source=offline(topic),themes[topic][0]
+        text,source=selection(topic)
         if os.getenv('GEMINI_API_KEY'):
             try:
                 text,source=script(topic)
             except Exception:
                 print('Using curated script after generation failure')
+    flag=Path('garden.flag')
+    if text==extras['parable'][0]:
+        flag.touch()
+    elif flag.exists():
+        flag.unlink()
     Path('review.txt').write_text(text+'\n'+source+'\nللمراجعة فقط',encoding='utf8')
     os.environ.pop('GEMINI_API_KEY',None)
     from narration import narrate

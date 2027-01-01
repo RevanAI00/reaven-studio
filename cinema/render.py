@@ -91,7 +91,8 @@ def clamp(t):return min(1,max(0,t))
 stars=[(random.Random(i).randrange(W),random.Random(i+400).randrange(410)) for i in range(130)]
 ink=(27,31,50)
 cream=(244,219,176)
-coat=(39,131,143)
+garden=Path('garden.flag').exists()
+coat=(70,103,173) if garden else (39,131,143)
 red=(224,68,36)
 brand=ImageFont.truetype(fontpath,29)
 font=ImageFont.truetype(fontpath,76)
@@ -122,6 +123,10 @@ def render(frame):
     ball('coat',(0,0,1.08+bob),(.286,.327,.475),coat)
     ball('pack',(-.285,0,1.13+bob),(.167,.272,.33),(143,74,45))
     ball('flap',(-.30,0,1.29+bob),(.18,.28,.19),(184,104,55))
+    if garden:
+        for side in (-1,1):
+            for n,(dz,rad) in enumerate(((0,.18),(.108,.15),(.2,.083),(.24,.109))):
+                ball('pot'+str(side)+'_'+str(n),(-.34,side*.288,1.02+bob+dz),(rad,rad,.21 if not n else .052),(205,105,57))
     for j in range(14):
         ball('scarf'+str(j),(-.17-j*.051,.03,1.44+bob+.074*sin(t*5-j*.45)-j*.01),(.096,.075,.077),red)
     ball('collar',(0,0,1.438+bob),(.33,.36,.135),red)
@@ -197,6 +202,19 @@ def render(frame):
     for i in range(-20,21):
         X,Y,f=proj((i*.5-travel%.5,.83*sin((i+int(travel/.5))*13),0))
         if 0<f<470:d.ellipse((X-f*.038,Y-f*.011,X+f*.038,Y+f*.011),ground)
+    if garden:
+        for j in range(-45,46):
+            X,Y,f=proj((j*.27-travel%.27,-.82+.09*sin(j+int(travel/.27)),0))
+            if not (-30<X<W+30 and 0<Y<990 and f<500):continue
+            h=f*(.09+.11*clamp((u-.46)*6))
+            d.line((X,Y,X,Y-h),(75,137,81),max(1,int(f*.014)))
+            rad=h*.124
+            for petal in range(5):
+                a=petal*pi*.4
+                xx=X+rad*1.4*cos(a)
+                yy=Y-h+rad*1.4*sin(a)
+                d.ellipse((xx-rad,yy-rad,xx+rad,yy+rad),(255,157,137) if (j+int(travel/.27))%2 else (255,241,211))
+            d.ellipse((X-rad,Y-h-rad,X+rad,Y-h+rad),(255,190,41))
     X,Y,f=proj((0,0,0))
     paste(im,shadow,X,Y,2*f,.43*f)
     X,Y,f=proj((lx,ly,0))
