@@ -11,6 +11,7 @@ on:
     paths: ['.github/workflows/cinema.yml', 'cinema/publish.py', 'cinema/test_publish.py']
   schedule:
     - cron: '0 15 * * *' # 18:00 Asia/Riyadh
+    - cron: '53 15 * * *' # Backup only if today's primary did not start
 permissions:
   contents: read
 concurrency:
@@ -32,8 +33,35 @@ jobs:
           python cinema/test_rotation.py
           python cinema/test_produce.py
           python cinema/test_publish.py
+  gate:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      proceed: ${{ steps.guard.outputs.proceed }}
+    steps:
+      - id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            api="repos/$GITHUB_REPOSITORY/actions"
+            day=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at[:10]')
+            [[ "$day" == "$(date -u +%F)" ]] || exit 1
+            runs=$(gh api "$api/workflows/cinema.yml/runs?event=schedule&created=$day&per_page=100")
+            jq -e --arg id "$GITHUB_RUN_ID" 'any(.workflow_runs[]; (.id|tostring) == $id)' <<< "$runs" >/dev/null
+            first=$(jq -r '.workflow_runs | min_by(.run_number) | .id' <<< "$runs")
+            if [[ "$first" != "$GITHUB_RUN_ID" ]]; then
+              echo "Already scheduled today in run $first"
+              exit 0
+            fi
+          fi
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
   produce:
-    if: github.event.repository.private == false && github.event_name != 'push'
+    needs: [checks, gate]
+    if: needs.gate.outputs.proceed == 'true' && github.event.repository.private == false && github.event_name != 'push'
     permissions:
       contents: write
     strategy:
