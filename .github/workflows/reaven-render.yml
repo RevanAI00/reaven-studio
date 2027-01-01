@@ -8,7 +8,7 @@ on:
       - 'automation/render.py'
       - '.github/workflows/reaven-render.yml'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: reaven-video-production
   cancel-in-progress: false
@@ -29,12 +29,5 @@ jobs:
         with:
           name: reaven-draft-videos
           path: output/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: error
-      - name: Publish public-ready media for transfer
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="reaven-media-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" output/*.mp4 output/*.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "REAVEN media transfer ${GITHUB_RUN_ID}" --notes "Public media staging only; not a social publication."
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,url
