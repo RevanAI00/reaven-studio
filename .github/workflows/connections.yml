@@ -61,7 +61,6 @@ jobs:
           else:
               print('Buffer key missing')
               failed=True
-              failed=True
           if p.env.get('YOUTUBE_OAUTH_JSON'):
               try:
                   p.youtube_token()
@@ -74,3 +73,17 @@ jobs:
               failed=True
           raise SystemExit(int(failed))
           PY
+
+  recover-once:
+    needs: probe
+    if: github.event_name == 'push' && github.repository == 'RevanAI00/reaven-studio' && github.ref == 'refs/heads/main' && github.event.before == '8f661e06d07a5e4c23b44973fef8c73a0f2a28cd' && github.run_attempt == 1 && vars.REAVEN_PAUSE_PUBLISH != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Request January 1 recovery only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(TZ=Asia/Riyadh date +%F)" = 2027-01-01
+          gh workflow run cinema.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=recover-today
