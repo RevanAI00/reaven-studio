@@ -4,13 +4,15 @@ on:
     inputs:
       mode:
         type: choice
-        options: [demo, batch]
+        description: 'demo and batch are previews. recover-today publishes missing daily slots.'
+        options: [demo, batch, recover-today]
         default: demo
   push:
     branches: [main]
     paths: ['.github/workflows/cinema.yml', 'cinema/publish.py', 'cinema/test_publish.py']
   schedule:
     - cron: '0 15 * * *' # 18:00 Asia/Riyadh
+    - cron: '37 16 * * *' # 19:37 Riyadh if neither earlier trigger started
     - cron: '53 15 * * *' # Backup only if today's primary did not start
 permissions:
   contents: read
@@ -94,9 +96,10 @@ jobs:
           path: review.age
           if-no-files-found: error
       - name: Publish scheduled originals
-        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.REAVEN_PAUSE_PUBLISH != 'true'
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'recover-today')) && github.ref == 'refs/heads/main' && vars.REAVEN_PAUSE_PUBLISH != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          REAVEN_MODE: ${{ inputs.mode }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
         run: python cinema/publish.py "${{ matrix.theme }}"
