@@ -111,12 +111,17 @@ def claim(platform,text):
     name='tags/reaven-published/'+platform+'/'+digest
     root='https://api.github.com/repos/RevanAI00/reaven-studio/git/'
     token=env['GH_TOKEN']
-    response=api(root+'refs',token,json={'ref':'refs/'+name,'sha':env['GITHUB_SHA']})
+    # Markers record uniqueness only. Point at the current default branch tip:
+    # a workflow edit can make the runner's old SHA ineligible for new refs.
+    marker_sha = env['GITHUB_SHA']
+    if env.get('GITHUB_ACTIONS') == 'true' and env.get('GITHUB_REF') == 'refs/heads/main':
+        marker_sha = data(api(root+'ref/heads/main',token))['object']['sha']
+    response=api(root+'refs',token,json={'ref':'refs/'+name,'sha':marker_sha})
     if response.status_code==201:
         return True
     if response.status_code in (409,422) and api(root+'ref/'+name,token).status_code==200:
         return False
-    raise RuntimeError('Cannot reserve script')
+    raise RuntimeError(f'Cannot reserve script: HTTP {response.status_code} request {getattr(response,"headers",{}).get("X-GitHub-Request-Id","unknown")}')
 
 def publish(topic):
     text,source,*_=Path('review.txt').read_text(encoding='utf8').split('\n')
@@ -129,6 +134,7 @@ def publish(topic):
     for platform in DEST:
         if not env.get('YOUTUBE_OAUTH_JSON' if platform=='youtube' else 'BUFFER_API_KEY'):
             print(platform,'not connected')
+            failed.append(platform)
             continue
         try:
             tags='#fyp #explore #viral #tiktok #قصص' if platform=='tiktok' else '#قصص #قصص_قصيرة #معلومات' if topic=='moon' else '#قصص #قصص_قصيرة #قصة_وعبرة'
