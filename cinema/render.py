@@ -5,8 +5,7 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 import bpy
 from mathutils import Vector
-import arabic_reshaper
-from bidi.algorithm import get_display
+from captions import visual, caption_font, fontpath
 import imageio_ffmpeg
 ff=imageio_ffmpeg.get_ffmpeg_exe()
 def duration(path):
@@ -14,7 +13,6 @@ def duration(path):
 tempo=max(1.0,duration("voice.mp3")/44)
 D=duration('voice.mp3')/tempo+.35
 assert 20<=D<=45,D
-fontpath='C:/Windows/Fonts/arialbd.ttf' if os.name=='nt' else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def clock(s):
     a,b,c=s.replace(',','.').split(':')
     return (3600*int(a)+60*int(b)+float(c))/tempo
@@ -29,7 +27,7 @@ for entry in Path('voice.srt').read_text(encoding='utf-8-sig').strip().split('\n
         else: chunks[-1]+=' '+w
     scale=(b-a)/sum(map(len,chunks))
     for line in chunks:
-        subs.append((a,a+scale*len(line),get_display(arabic_reshaper.reshape(line))))
+        subs.append((a,a+scale*len(line),visual(line)))
         a+=scale*len(line)
 # Animated Blender ellipsoids, projected using a CPU impostor renderer
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -95,16 +93,7 @@ garden=Path('garden.flag').exists()
 coat=(70,103,173) if garden else (39,131,143)
 red=(224,68,36)
 brand=ImageFont.truetype(fontpath,29)
-# The subtitles already contain shaped glyphs in visual order. Do not run bidi twice.
-from functools import lru_cache
-@lru_cache(maxsize=128)
-def caption_font(line):
-    for size in range(76, 29, -2):
-        face=ImageFont.truetype(fontpath,size,layout_engine=ImageFont.Layout.BASIC)
-        left,_,right,_=face.getbbox(line,stroke_width=6)
-        if right-left<=900:
-            return face
-    raise ValueError('Caption exceeds safe width')
+
 def render(frame):
     points.clear()
     t=frame/F
