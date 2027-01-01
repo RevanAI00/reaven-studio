@@ -26,7 +26,19 @@ jobs:
         run: |
           python - <<'PY'
           import publish as p
+          import unicodedata
           failed = False
+          original=p.env.get('BUFFER_API_KEY','')
+          clean=''.join(c for c in original if unicodedata.category(c)!='Cf').strip()
+          if clean!=original:
+              print('Buffer invisible formatting removed')
+          if clean and not clean.isascii():
+              print('Buffer non-ASCII text remains')
+          if any(c.isspace() for c in clean):
+              print('Buffer contains whitespace')
+          if clean.startswith('Bearer '):
+              print('Buffer redundant header')
+          p.env['BUFFER_API_KEY']=clean
           if p.env.get('BUFFER_API_KEY'):
               try:
                   orgs = p.gql('{account{organizations{id}}}')['account']['organizations']
