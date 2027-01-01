@@ -1,58 +1,32 @@
-name: REAVEN Prism single release
+name: REAVEN Prism delivery receipt
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/prism-glue.yml']
 permissions:
-  contents: write
-concurrency: prism-glue-release
+  contents: read
 jobs:
-  release:
-    if: github.repository == 'RevanAI00/reaven-studio' && github.event.head_commit.message == 'Release approved REAVEN Prism glue cut 6211d36d'
+  receipt:
+    if: github.event.head_commit.message == 'Check Prism deliveries without resubmitting'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: python3 -m pip install 'requests>=2.32,<3'
-      - name: Verify and submit approved cut
+      - name: Check Buffer delivery
         env:
-          GH_TOKEN: ${{ github.token }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
         run: |
-          set -euo pipefail
-          gh api -H "Accept: application/vnd.github.raw+json" repos/RevanAI00/reaven-studio/git/blobs/54cf91958c55e82f8e50472a48a3d93cb096a78e > draft.mp4
-          echo "6211d36d3bd83e1c2a3ad95df7f3fc1c5866f5477486d1745e84acebd65b4a8f  draft.mp4" | sha256sum -c -
-          PYTHONPATH=cinema python3 -u - <<'PY'
-          import publish as p
-          title='برواز واحد يجمع الليل والنهار بخطوة واحدة!'
-          caption=title+'\nوش الصورتين اللي بتجمعها في برواز واحد؟ 🌙☀️\n'
-          asset={}
-          failures=[]
-          for platform in ('youtube','instagram','tiktok'):
-              step='connect'
+          python3 - <<'PY'
+          import os,json,urllib.request,time
+          def query(q):
+              req=urllib.request.Request('https://api.buffer.com',json.dumps({'query':q}).encode(),{'Authorization':'Bearer '+os.environ['BUFFER_API_KEY'],'Content-Type':'application/json'})
               try:
-                  if platform=='youtube':
-                      token=p.youtube_token()
-                  else:
-                      org,cid=p.channel(platform)
-                      step='upload'
-                      if org not in asset: asset[org]=p.upload(org)
-                  step='reserve'
-                  if not p.claim(platform,'REAVEN-Prism-Glue-6211d36d'):
-                      print(platform,'already reserved')
-                      continue
-                  step='submit'
-                  tags='#fyp #explore #viral #tiktok #خدع_بصرية' if platform=='tiktok' else '#خدع_بصرية #أشغال_يدوية #فن_الورق'
-                  if platform=='youtube':
-                      ident=p.youtube(token,title,caption+tags)
-                  else:
-                      ident=p.buffer(platform,cid,asset[org],caption+tags)
-                  print(platform,'submitted',ident)
-              except Exception as e:
-                  failures.append(platform)
-                  print(platform,step,type(e).__name__,str(e) if type(e) in (RuntimeError,ValueError) and len(str(e))<50 else '')
-          if failures: raise SystemExit('Failed: '+','.join(failures))
+                  with urllib.request.urlopen(req,timeout=25) as f:return json.load(f).get('data') or {}
+              except Exception:return {}
+          for platform,key in [('instagram','6b382af0bb0f54f22dafbeda'),('tiktok','6b382afc85d68a419c73eaaa')]:
+              for expr in ['id:"KEY"','input:{id:"KEY"}','input:{postId:"KEY"}','postId:"KEY"']:
+                  q='{post('+expr.replace('KEY',key)+'){id status externalLink}}'
+                  row=query(q).get('post')
+                  if row and row['id']==key:
+                      print(platform,row['status'],row.get('externalLink'))
+                      break
+              else:print(platform,'unchecked')
           PY
