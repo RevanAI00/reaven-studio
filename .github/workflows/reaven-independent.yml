@@ -1,13 +1,6 @@
 name: REAVEN independent newsroom
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 4 * * *'
-  push:
-    branches: [main]
-    paths:
-      - 'standalone/newsroom.py'
-      - '.github/workflows/reaven-independent.yml'
 permissions:
   contents: write
 concurrency:
