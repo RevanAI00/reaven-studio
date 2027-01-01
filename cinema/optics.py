@@ -8,10 +8,14 @@ THEMES=('summit','forest','river','dunes','dawn','village','moon','crescent','st
 AR=('قمم جبلية','غابة','مجرى ماء','كثبان','شروق','قرية','القمر','هلال','نجوم','فوهات')
 WORDS=('جبل قمة مرتفع صخرة وادي القمة','غصن أشجار شجرة غابة حطب','ماء البحر جدول الماء نهر بئر','رمل صحراء مسافر الطريق الرحلة','تشرق الشمس الفجر صباح الضوء','قرية بيت كوخ مدينة بيوت','القمر قمري الملامح دوران','هلال الهلال المضاء','النجوم سماء ليل ظلام الظلمات','فوه حفرة جليد سطحه سطح القطب')
 def spec(i):
-    if not 0<=i<1000:raise ValueError(i)
-    group,n=divmod(i,100)
+    if not 0<=i<10000:raise ValueError(i)
+    group,n=divmod(i%1000,100)
+    n+=100*(i//1000)
     return dict(id=i+1,theme=THEMES[group],label=AR[group],seed=17411+i*137,
                 move=('pan-west','pan-east','push','pull','rise')[n%5],take=n//5+1)
+def shot_id(group,n):
+    return (n//100%10)*1000+group*100+n%100
+
 def pick(cues,story,duration,seed):
     pool=[]
     for a,b,line in cues:
@@ -28,14 +32,14 @@ def pick(cues,story,duration,seed):
         pool.append((max(scores),a,k))
     chosen=[]
     for score,a,k in sorted(pool,key=lambda x:(-x[0],x[1])):
-        if any(abs(a-e[0])<5 or k==e[2]//100 for e in chosen):continue
+        if any(abs(a-e[0])<5 or k==e[2]//100%10 for e in chosen):continue
         digest=hashlib.sha256(f'{seed}|{story}|{k}|{a}'.encode()).digest()
-        chosen.append((a,a+1.5,k*100+int.from_bytes(digest[:4],'big')%100))
+        chosen.append((a,a+1.5,shot_id(k,int.from_bytes(digest[:4],"big"))))
         if len(chosen)==3:break
     if not chosen:
         k=6 if 'القمر' in story else 8 if 'ليل' in story else 0
         a=next((a for a,b,line in cues if duration*.4<a<duration*.72),duration*.55)
-        chosen=[(a,a+1.5,k*100+int(hashlib.sha256((str(seed)+story).encode()).hexdigest(),16)%100)]
+        chosen=[(a,a+1.5,shot_id(k,int(hashlib.sha256((str(seed)+story).encode()).hexdigest(),16)))]
     return sorted(chosen)
 
 def blend(a,b,f):return tuple(round(x*(1-f)+y*f) for x,y in zip(a,b))
@@ -51,7 +55,7 @@ class Shot:
         nr=np.random.default_rng(seed)
         self.w=w
         self.h=h=w*16//9
-        self.kind=k=i//100
+        self.kind=k=i//100%10
         self.layers=[]
         self.sign=(-1,1,1,-1,1)[i%5]
         self.mode=i%5

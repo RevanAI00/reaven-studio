@@ -10,9 +10,9 @@ import imageio_ffmpeg
 ff=imageio_ffmpeg.get_ffmpeg_exe()
 def duration(path):
     return len(sp.check_output([ff,'-loglevel','error','-i',path,'-vn','-ac','1','-ar','8000','-f','s16le','-']))/16000
-tempo=max(1.0,duration("voice.mp3")/44)
+tempo=max(1.0,duration("voice.mp3")/36.5)
 D=duration('voice.mp3')/tempo+.35
-assert 20<=D<=45,D
+assert 14<=D<=37,D
 def clock(s):
     a,b,c=s.replace(',','.').split(':')
     return (3600*int(a)+60*int(b)+float(c))/tempo

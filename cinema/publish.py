@@ -7,7 +7,8 @@ import sys
 import time
 from pathlib import Path
 import requests
-from library import extras, stories
+from library import extras, stories, selection
+from editions import BY_SCRIPT, FICTION_LABEL
 
 env = os.environ
 YT = 'UCFsuHXv6G5r9obGwZVYNScQ'
@@ -125,10 +126,16 @@ def claim(platform,text):
 
 def publish(topic):
     text,source,*_=Path('review.txt').read_text(encoding='utf8').split('\n')
-    if text not in stories[topic] or text==extras['parable'][0]:
+    is_fiction=text in BY_SCRIPT
+    if is_fiction:
+        if source!=FICTION_LABEL or selection(topic)!=(text,source):
+            raise SystemExit('Fiction must match the selected episode and its label')
+        title=BY_SCRIPT[text]
+    elif text not in stories[topic] or text==extras['parable'][0]:
         print('Review only: unlisted or previously posted')
         return
-    title=TITLES[topic][stories[topic].index(text)]
+    else:
+        title=TITLES[topic][stories[topic].index(text)]
     assets={}
     failed=[]
     for platform in DEST:
@@ -137,7 +144,7 @@ def publish(topic):
             failed.append(platform)
             continue
         try:
-            tags='#fyp #explore #viral #tiktok #قصص' if platform=='tiktok' else '#قصص #قصص_قصيرة #معلومات' if topic=='moon' else '#قصص #قصص_قصيرة #قصة_وعبرة'
+            tags='#fyp #explore #viral #tiktok #قصص' if platform=='tiktok' else '#قصص #قصص_قصيرة #معلومات' if topic=='moon' and not is_fiction else '#قصص #قصص_قصيرة #قصة_وعبرة'
             caption=title+'\n'+source+'\n'+tags
             if platform=='youtube':
                 token=youtube_token()

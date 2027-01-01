@@ -50,3 +50,5 @@ if __name__ == '__main__':
     from narration import narrate
     narrate(text)
     subprocess.run([sys.executable,str(here/'render.py')],check=True)
+    from outro import append_outro
+    append_outro()

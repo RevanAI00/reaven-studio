@@ -9,7 +9,7 @@ on:
         default: demo
   push:
     branches: [main]
-    paths: ['.github/workflows/cinema.yml', 'cinema/render.py', 'cinema/optics.py', 'cinema/test_optics.py', 'cinema/captions.py', 'cinema/publish.py', 'cinema/test_publish.py']
+    paths: ['.github/workflows/cinema.yml', 'cinema/outro.py', 'cinema/editions.py', 'cinema/library.py', 'cinema/produce.py', 'cinema/test_rotation.py', 'cinema/render.py', 'cinema/optics.py', 'cinema/test_optics.py', 'cinema/captions.py', 'cinema/publish.py', 'cinema/test_publish.py']
   schedule:
     - cron: '0 15 * * *' # 18:00 Asia/Riyadh
     - cron: '17 15 * * *' # 18:17 Riyadh
@@ -33,6 +33,7 @@ jobs:
           python-version: '3.11'
       - run: |
           pip install requests Pillow arabic-reshaper python-bidi numpy==1.26.4
+          python -m compileall -q cinema
           python cinema/captions.py
           python cinema/test_optics.py
           python cinema/test_rotation.py

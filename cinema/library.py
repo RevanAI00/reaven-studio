@@ -52,10 +52,25 @@ sources = {
     'parable': ['']*10
 }
 
+from editions import EDITIONS, FICTION_LABEL
+from datetime import datetime, timedelta, timezone
+SLOTS=('journey','parable','moon')
+START=date(2027,1,1)
 def selection(topic,day=None):
-    index=((day or date.today())-date(2027,1,1)).days
-    index=(index+{'journey':3,'moon':4,'parable':5}[topic])%len(stories[topic])
-    return stories[topic][index],sources[topic][index]
+    day=day or datetime.now(timezone(timedelta(hours=3))).date()
+    offset=(day-START).days
+    if offset<0 or offset>=333:
+        raise RuntimeError('No unused episode for this date. Extend the catalog before publishing.')
+    if offset<10:
+        index=(offset+{'journey':3,'moon':4,'parable':5}[topic])%10
+        text=stories[topic][index]
+        if text!=extras['parable'][0]:
+            return text,sources[topic][index]
+        # Replace the previously published jar story in the original rotation.
+        n=0
+    else:
+        n=1+(offset-10)*3+SLOTS.index(topic)
+    return EDITIONS[n][1],FICTION_LABEL
 
 def offline(topic):
     return selection(topic)[0]
