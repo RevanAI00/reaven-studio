@@ -8,7 +8,7 @@ on:
         default: demo
   push:
     branches: [main]
-    paths: ['.github/workflows/cinema.yml']
+    paths: ['.github/workflows/cinema.yml', 'cinema/publish.py', 'cinema/test_publish.py']
   schedule:
     - cron: '17 2 * * *'
 permissions:
@@ -17,8 +17,25 @@ concurrency:
   group: cinema-drafts
   cancel-in-progress: false
 jobs:
-  produce:
+  checks:
     if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install requests
+          python cinema/test_rotation.py
+          python cinema/test_produce.py
+          python cinema/test_publish.py
+  produce:
+    if: github.event.repository.private == false && github.event_name != 'push'
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -48,4 +65,10 @@ jobs:
           retention-days: 2
           path: review.age
           if-no-files-found: error
-
+      - name: Publish scheduled originals
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.REAVEN_PAUSE_PUBLISH != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+        run: python cinema/publish.py "${{ matrix.theme }}"

@@ -6,3 +6,4 @@ edge-tts==7.4.3
 arabic-reshaper>=3
 python-bidi>=0.6
 pyrage>=1.2,<2
+requests>=2.32,<3
