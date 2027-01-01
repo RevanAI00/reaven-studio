@@ -12,8 +12,8 @@ on:
     paths: ['.github/workflows/cinema.yml', 'cinema/publish.py', 'cinema/test_publish.py']
   schedule:
     - cron: '0 15 * * *' # 18:00 Asia/Riyadh
-    - cron: '37 16 * * *' # 19:37 Riyadh if neither earlier trigger started
-    - cron: '53 15 * * *' # Backup only if today's primary did not start
+    - cron: '37 16 * * *' # 19:37 Riyadh retry unreserved topics
+    - cron: '53 15 * * *' # Retry unreserved topics
 permissions:
   contents: read
 concurrency:
@@ -52,13 +52,8 @@ jobs:
             api="repos/$GITHUB_REPOSITORY/actions"
             day=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at[:10]')
             [[ "$day" == "$(date -u +%F)" ]] || exit 1
-            runs=$(gh api "$api/workflows/cinema.yml/runs?event=schedule&created=$day&per_page=100")
-            jq -e --arg id "$GITHUB_RUN_ID" 'any(.workflow_runs[]; (.id|tostring) == $id)' <<< "$runs" >/dev/null
-            first=$(jq -r '.workflow_runs | min_by(.run_number) | .id' <<< "$runs")
-            if [[ "$first" != "$GITHUB_RUN_ID" ]]; then
-              echo "Already scheduled today in run $first"
-              exit 0
-            fi
+            # Retry missing topics even if a previous scheduled run failed.
+            echo "Scheduled for $day"
           fi
           echo "proceed=true" >> "$GITHUB_OUTPUT"
   produce:
@@ -85,18 +80,37 @@ jobs:
           sudo apt-get install -y fonts-dejavu-core libegl1 libgl1 libxkbcommon0 libsm6 libxrender1 libxi6 libxxf86vm1 libxfixes3
           pip install -r cinema/requirements.txt
       - run: python cinema/test_produce.py
-      - run: python cinema/produce.py "${{ matrix.theme }}"
+      - name: Check daily topic before rendering
+        id: slot
+        if: github.event_name == 'schedule' || inputs.mode == 'recover-today'
         env:
-          GEMINI_API_KEY: ${{ vars.REAVEN_FREE_GEMINI_CONFIRMED == 'true' && matrix.theme != 'demo' && secrets.GEMINI_API_KEY || '' }}
-      - run: python cinema/review.py seal
+          GH_TOKEN: ${{ github.token }}
+          TOPIC: ${{ matrix.theme }}
+        run: |
+          set -euo pipefail
+          day=$(TZ=Asia/Riyadh date +%F)
+          digest=$(printf %s "$day" | sha256sum | cut -d' ' -f1)
+          ref="tags/reaven-published/daily-$TOPIC/$digest"
+          rows=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/$ref")
+          if jq -e --arg r "refs/$ref" 'any(.[]; .ref == $r)' <<< "$rows" >/dev/null; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Daily topic already reserved: $TOPIC"
+          fi
+      - if: steps.slot.outputs.skip != 'true'
+        run: python cinema/produce.py "${{ matrix.theme }}"
+        env:
+          GEMINI_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'batch' && vars.REAVEN_FREE_GEMINI_CONFIRMED == 'true' && matrix.theme != 'demo' && secrets.GEMINI_API_KEY || '' }}
+      - if: steps.slot.outputs.skip != 'true'
+        run: python cinema/review.py seal
       - uses: actions/upload-artifact@v4
+        if: steps.slot.outputs.skip != 'true'
         with:
           name: review-${{ matrix.theme }}-${{ github.run_id }}
           retention-days: 2
           path: review.age
           if-no-files-found: error
       - name: Publish scheduled originals
-        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'recover-today')) && github.ref == 'refs/heads/main' && vars.REAVEN_PAUSE_PUBLISH != 'true'
+        if: steps.slot.outputs.skip != 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'recover-today')) && github.ref == 'refs/heads/main' && vars.REAVEN_PAUSE_PUBLISH != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REAVEN_MODE: ${{ inputs.mode }}
