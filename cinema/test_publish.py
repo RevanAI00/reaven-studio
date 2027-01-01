@@ -16,6 +16,21 @@ class Test(unittest.TestCase):
         self.enterContext(patch.object(p.requests,'post',side_effect=AssertionError))
         self.enterContext(patch.object(p.requests,'put',side_effect=AssertionError))
 
+    def test_recovery(self):
+        os.environ.update(GITHUB_REPOSITORY='RevanAI00/reaven-studio',
+                          GITHUB_REF='refs/heads/main', GITHUB_EVENT_NAME='workflow_dispatch')
+        with patch.object(p,'claim',side_effect=[True,False]) as reserve, patch.object(p,'publish') as send:
+            for mode in ('demo','batch'):
+                os.environ['REAVEN_MODE']=mode
+                with self.assertRaises(SystemExit):
+                    p.deliver('moon')
+            os.environ['REAVEN_MODE']='recover-today'
+            p.deliver('moon')
+            os.environ['GITHUB_EVENT_NAME']='schedule'
+            p.deliver('moon')
+            self.assertEqual(reserve.call_args_list[0],reserve.call_args_list[1])
+            send.assert_called_once_with('moon')
+
     def test_duplicate(self):
         self.api.side_effect=[Mock(status_code=x) for x in (201,422,200,403)]
         self.assertTrue(p.claim('youtube','a'))
