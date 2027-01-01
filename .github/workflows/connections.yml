@@ -73,3 +73,17 @@ jobs:
               failed=True
           raise SystemExit(int(failed))
           PY
+
+  recover-once:
+    needs: probe
+    if: github.event_name == 'push' && github.repository == 'RevanAI00/reaven-studio' && github.ref == 'refs/heads/main' && github.event.before == '3a13f5bafab7006eb97d769c96be0cd677a0837e' && github.run_attempt == 1 && vars.REAVEN_PAUSE_PUBLISH != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Request January 1 recovery only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(TZ=Asia/Riyadh date +%F)" = 2027-01-01
+          gh workflow run cinema.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=recover-today
