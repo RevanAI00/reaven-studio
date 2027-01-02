@@ -158,12 +158,21 @@ def publish(topic):
             failed.append(platform)
             continue
         try:
-            tags='#fyp #explore #viral #tiktok #قصص' if platform=='tiktok' else '#قصص #قصص_قصيرة #معلومات' if topic=='moon' and not is_fiction else '#قصص #قصص_قصيرة #قصة_وعبرة'
-            from season import LAB_TEXT
-            if text in LAB_TEXT:
-                tags='#fyp #explore #viral #tiktok #ورشة_سالم' if platform=='tiktok' else '#ورشة_سالم #خدع_بصرية #تجارب' if LAB_TEXT[text][0]%2==0 else '#ورشة_سالم #اختراعات #تجارب'
-            if topic=='world':
-                tags='#fyp #explore #viral #tiktok #عالم_سالم' if platform=='tiktok' else '#عالم_سالم #روبوت #مغامرات'
+            if platform=='tiktok':
+                topic_tags='#قصص_قصيرة #قصة_وعبرة' if topic in ('journey','parable') or (topic=='moon' and not is_fiction) else '#قصص #قصص_قصيرة'
+                from season import LAB_TEXT
+                if text in LAB_TEXT:
+                    topic_tags='#ورشة_سالم #خدع_بصرية #تجارب' if LAB_TEXT[text][0]%2==0 else '#ورشة_سالم #اختراعات #تجارب'
+                if topic=='world':
+                    topic_tags='#عالم_سالم #روبوت #مغامرات'
+                tags=' '.join(('#fyp','#explore','#viral','#tiktok','#اكسبلور','#ترند',topic_tags,'#REAVENMEDIA'))
+            else:
+                tags='#قصص #قصص_قصيرة #معلومات' if topic=='moon' and not is_fiction else '#قصص #قصص_قصيرة #قصة_وعبرة'
+                from season import LAB_TEXT
+                if text in LAB_TEXT:
+                    tags='#ورشة_سالم #خدع_بصرية #تجارب' if LAB_TEXT[text][0]%2==0 else '#ورشة_سالم #اختراعات #تجارب'
+                if topic=='world':
+                    tags='#عالم_سالم #روبوت #مغامرات'
             caption=title+'\n'+source+'\n'+tags
             if platform=='youtube':
                 token=youtube_token()
